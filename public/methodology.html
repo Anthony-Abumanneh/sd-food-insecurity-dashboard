@@ -60,10 +60,17 @@ Meals short = shortfall ÷ $3.84 per meal</span></div></div>
   </div>
 
   <div class="mblock">
+    <h3>External reference layer: AskCHIS Neighborhood Edition</h3>
+    <div class="mrow"><div class="k">What it is</div><div class="v">UCLA's AskCHIS Neighborhood Edition publishes model-based small-area estimates from the California Health Interview Survey. The indicator used is <b>low-income food insecurity (adults 18+), 2023–2024</b>: the share of all adults who live below 200% of poverty and report food insecurity. CHIS asks food security questions only of adults below 200% of poverty.<br><br><b>Link:</b> <a href="https://healthpolicy.ucla.edu/our-work/askchis-ne">healthpolicy.ucla.edu/our-work/askchis-ne</a></div></div>
+    <div class="mrow"><div class="k">How it is used</div><div class="v">Estimates for 93 of our 107 ZIP codes (others are missing or suppressed below 1,000 adults) are compared with HLB food insecurity among adults, using the same tract-to-ZIP allocation. It is shown as a comparison layer on the map.</div></div>
+  </div>
+
+  <div class="mblock">
     <h3>Current validation summary</h3>
     <div class="mrow"><div class="k">Strong matches</div><div class="v">HLB food-insecure people track SDHC nutrition-insecure people closely across ZIP codes (r = 0.95, ρ = 0.97). Both identify the same high-need areas.</div></div>
     <div class="mrow"><div class="k">Partial matches</div><div class="v">Rates agree less once population size is removed (r = 0.75 across 91 ZIPs with 1,000+ residents). A plain share of residents below 200% of poverty tracks SDHC more closely (r = 0.89), which is expected because SDHC is poverty-based and HLB adds households above it.</div></div>
     <div class="mrow"><div class="k">Level check</div><div class="v">HLB counts 1.46M people (44.4% of households) as food insecure, about 1.8× SDHC's ~823K and about 3.4× Feeding America's ~430K. HLB puts every household below 200% of poverty at 100%, while the 2024 California Health Interview Survey reports 47.2% of California adults below 200% of poverty as food insecure. Cutting every household's housing cost by 40% still leaves 1.16M people.</div></div>
+    <div class="mrow"><div class="k">AskCHIS NE check</div><div class="v">Across 93 San Diego ZIPs, the HLB adult food insecurity rate tracks AskCHIS NE (r = 0.75, ρ = 0.84) slightly better than SDHC does (r = 0.70, ρ = 0.73). For adults below 200% of poverty, HLB counts about 420K food-insecure adults where AskCHIS NE estimates about 260K (about 1.6×). The adults above 200% of poverty that HLB adds (about 635K) cannot be checked against CHIS yet.</div></div>
     <div class="mrow"><div class="k">Main conclusion</div><div class="v">HLB supports <b>directional alignment</b> with SDHC on where food insecurity is concentrated, but its total count is <b>not yet validated</b>. It is best read as an upper-bound measure of households whose budgets cannot cover a full food budget, not a count of people going hungry.</div></div>
   </div>
 
@@ -78,7 +85,7 @@ Meals short = shortfall ÷ $3.84 per meal</span></div></div>
 
   <div class="mblock">
     <h3>Next methodology steps</h3>
-    <div class="mrow"><div class="k">1. AskCHIS NE comparison</div><div class="v">Correlate HLB rates with AskCHIS Neighborhood Edition food insecurity estimates for San Diego ZIP codes and tracts.</div></div>
+    <div class="mrow"><div class="k">1. Extend AskCHIS NE check</div><div class="v">Repeat at census-tract level and compare HLB income distributions with AskCHIS NE poverty-band estimates.</div></div>
     <div class="mrow"><div class="k">2. Above-poverty check</div><div class="v">Use the 2025–2026 CHIS expansion of food security questions to households at 200–400% of poverty.</div></div>
     <div class="mrow"><div class="k">3. Cost audit</div><div class="v">Test homeowner housing costs and the treatment of benefits, and report how the count changes.</div></div>
     <div class="mrow"><div class="k">4. Data dictionary</div><div class="v">List each input with source, year, geography, transformation and where it enters the formula.</div></div>

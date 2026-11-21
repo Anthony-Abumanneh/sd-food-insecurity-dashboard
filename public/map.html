@@ -83,6 +83,8 @@ select,input[type=text]{width:100%;font:500 18px Inter,sans-serif;padding:14px 1
           <option value="meals">Meals short per month ($3.84/meal)</option>
           <option value="sdhc">SDHC nutrition insecurity rate (comparison)</option>
           <option value="diff">HLB rate minus SDHC rate</option>
+          <option value="chis">AskCHIS NE low-income food insecurity (adults)</option>
+          <option value="chisdiff">HLB adult rate minus AskCHIS NE rate</option>
         </select><p class="help" id="mhelp"></p></div>
       <div class="blk"><p class="lab">Cost per meal</p>
         <div class="seg" id="price" style="grid-template-columns:1fr 1fr"><button data-p="3.84" class="on">$3.84<br><small>Feeding America (default)</small></button><button data-p="3.22">$3.22<br><small>USDA-derived</small></button></div>
@@ -129,6 +131,8 @@ const META={
  shortpc:{t:'Food shortfall per resident',u:'monthly food-budget shortfall ($) per resident',ramp:BAD,f:v=>'$'+fmt(v)},
  meals:{t:'Meals short per month',u:'food-budget shortfall ÷ cost per meal',ramp:BAD,f:v=>fmt(v)},
  sdhc:{t:'SDHC nutrition insecurity rate',u:'San Diego Hunger Coalition, average of 4 quarterly 2024 tables',ramp:BAD,f:v=>pct(v)},
+ chis:{t:'AskCHIS NE low-income food insecurity',u:'adults 18+ who are low-income (<200% FPL) and food insecure, CHIS 2023–24',ramp:BAD,f:v=>pct(v)},
+ chisdiff:{t:'HLB minus AskCHIS NE',u:'percentage points, adults; HLB counts all incomes, CHIS only below 200% FPL',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true},
  diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
 };
 let S={metric:'rate',price:3.84,hover:true,sel:null};
@@ -136,7 +140,7 @@ let data,geo,byZip={},map,layer,base,opac=0.78;
 function val(z,m=S.metric){
   if(!z.people) return null;
   switch(m){case'rate':return z.fi/z.people;case'fi':return z.fi;case'sevrate':return z.severe/z.people;case'above':return z.fi?aboveFpl200(z)/z.fi:null;
-   case'shortpc':return z.short/z.people;case'meals':return z.short/S.price;case'sdhc':return z.sdhc_rate??null;case'diff':return z.sdhc_rate!=null?z.fi/z.people-z.sdhc_rate:null;}
+   case'shortpc':return z.short/z.people;case'meals':return z.short/S.price;case'sdhc':return z.sdhc_rate??null;case'diff':return z.sdhc_rate!=null?z.fi/z.people-z.sdhc_rate:null;case'chis':return z.chis_rate??null;case'chisdiff':return z.chis_rate!=null?z.hlb_rate_adults-z.chis_rate:null;}
 }
 function scale(){
   const M=META[S.metric], vals=data.zips.filter(z=>z.people>=1000).map(z=>val(z)).filter(v=>v!=null&&isFinite(v)).sort(d3.ascending);
@@ -152,7 +156,7 @@ function render(){
   document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+', 2024';
   document.getElementById('lg-r').style.background=`linear-gradient(90deg,${M.ramp.join(',')})`;
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
-  document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':'All values from the 2024 HLB synthetic household population.';
+  document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'All values from the 2024 HLB synthetic household population.';
   const T=totals(data);
   document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severe (FCR &lt; −2)</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 200% poverty</td><td>${fmt(T.above200)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
   if(S.sel) details(S.sel);
@@ -174,6 +178,7 @@ function details(zip){
     <tr><td>Meals short / month ($${S.price.toFixed(2)})</td><td>${fmt(z.short/S.price)}</td></tr>
     <tr><td>SDHC nutrition insecure</td><td>${z.sdhc_ni!=null?fmt(z.sdhc_ni):'not in SDHC'}</td></tr>
     <tr><td>SDHC rate</td><td>${z.sdhc_rate!=null?pct(z.sdhc_rate,1):'—'}</td></tr>
+    <tr><td>AskCHIS NE low-income FI (adults)</td><td>${z.chis_rate!=null?pct(z.chis_rate,1)+' · '+fmt(z.chis_fi_adults):'—'}</td></tr>
    </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
 }
 function tab(id){
