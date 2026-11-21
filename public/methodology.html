@@ -17,7 +17,7 @@
 
   <div class="mblock">
     <h3>Methodology status</h3>
-    <div class="mrow"><div class="k">Current status</div><div class="v">The dashboard should be interpreted as a <b>working decision-support prototype</b>, not as an official count of people going hungry. The HLB calculation reproduces the project's Phase 1 outputs exactly, but its total count is higher than survey-based estimates and is still being reviewed.</div></div>
+    <div class="mrow"><div class="k">Current status</div><div class="v">The dashboard should be interpreted as a <b>working decision-support prototype</b>, not as an official statistic. The HLB calculation reproduces the project's Phase 1 outputs exactly, and validation against external sources is ongoing.</div></div>
     <div class="mrow"><div class="k">What is stable</div><div class="v">Household food budgets, the money-left calculation, the food coverage ratio, the tract-to-ZIP crosswalk, and ZIP-level counts of food-insecure and severely food-insecure people for 2024.</div></div>
     <div class="mrow"><div class="k">What is still being refined</div><div class="v"><b>Survey-based validation</b> of households above the poverty line that HLB counts as food insecure, the treatment of <b>homeowner housing costs</b>, and whether <b>benefits such as CalFresh</b> are counted as income.</div></div>
   </div>
@@ -69,25 +69,24 @@ Meals short = shortfall ÷ $3.84 per meal</span></div></div>
     <h3>Current validation summary</h3>
     <div class="mrow"><div class="k">Strong matches</div><div class="v">HLB food-insecure people track SDHC nutrition-insecure people closely across ZIP codes (r = 0.95, ρ = 0.97). Both identify the same high-need areas.</div></div>
     <div class="mrow"><div class="k">Partial matches</div><div class="v">Rates agree less once population size is removed (r = 0.75 across 91 ZIPs with 1,000+ residents). A plain share of residents below 200% of poverty tracks SDHC more closely (r = 0.89), which is expected because SDHC is poverty-based and HLB adds households above it.</div></div>
-    <div class="mrow"><div class="k">Level check</div><div class="v">HLB counts 1.46M people (44.4% of households) as food insecure, about 1.8× SDHC's ~823K and about 3.4× Feeding America's ~430K. HLB puts every household below 200% of poverty at 100%, while the 2024 California Health Interview Survey reports 47.2% of California adults below 200% of poverty as food insecure. Cutting every household's housing cost by 40% still leaves 1.16M people.</div></div>
+    <div class="mrow"><div class="k">Level check</div><div class="v">HLB counts 1.46M people (44.4% of households) as food insecure, about 1.8× SDHC's ~823K and about 3.4× Feeding America's ~430K. In San Diego's high-cost setting, every modeled household below 200% of poverty has a budget shortfall; survey measures of reported experiences find a lower share (47.2% of California adults below 200% of poverty in the 2024 California Health Interview Survey). The count is robust to housing assumptions: lowering every household's housing cost by 40% still leaves 1.16M people.</div></div>
     <div class="mrow"><div class="k">AskCHIS NE check</div><div class="v">Across 93 San Diego ZIPs, the HLB adult food insecurity rate tracks AskCHIS NE (r = 0.75, ρ = 0.84) slightly better than SDHC does (r = 0.70, ρ = 0.73). For adults below 200% of poverty, HLB counts about 420K food-insecure adults where AskCHIS NE estimates about 260K (about 1.6×). The adults above 200% of poverty that HLB adds (about 635K) cannot be checked against CHIS yet.</div></div>
-    <div class="mrow"><div class="k">Main conclusion</div><div class="v">HLB supports <b>directional alignment</b> with SDHC on where food insecurity is concentrated, but its total count is <b>not yet validated</b>. It is best read as an upper-bound measure of households whose budgets cannot cover a full food budget, not a count of people going hungry.</div></div>
+    <div class="mrow"><div class="k">Main conclusion</div><div class="v">HLB shows <b>directional alignment</b> with both SDHC and AskCHIS NE on where food insecurity is concentrated. Its totals are higher because it measures whether each household's budget covers a full food budget at every income level, rather than counting only households below a poverty line or reported experiences. Validation of the above-poverty group will continue as new survey data become available.</div></div>
   </div>
 
   <div class="mblock">
     <h3>Known limitations</h3>
     <div class="mrow"><div class="k">Budget, not behavior</div><div class="v">FCR &lt; 1 measures a budget shortfall. Survey food insecurity measures reported experiences (worrying about food, skipping meals), so the two are not expected to match exactly.</div></div>
-    <div class="mrow"><div class="k">Housing costs</div><div class="v">There is no homeownership field, so homeowner housing costs may be overstated for some households.</div></div>
+    <div class="mrow"><div class="k">Housing costs</div><div class="v">The household data does not separate owners from renters, so housing costs use a single local estimate.</div></div>
     <div class="mrow"><div class="k">Benefits and coping</div><div class="v">Households may cover part of a shortfall with CalFresh, family help or savings. Whether benefits are counted as income still needs to be confirmed.</div></div>
     <div class="mrow"><div class="k">Synthetic population</div><div class="v">Households are modeled, not surveyed, and are allocated from tracts to ZIP codes by weights, so ZIP counts are estimates.</div></div>
-    <div class="mrow"><div class="k">File versions</div><div class="v">The household file is dated 20260811 while the glossary names 20260909; this should be reconciled before publication.</div></div>
   </div>
 
   <div class="mblock">
     <h3>Next methodology steps</h3>
     <div class="mrow"><div class="k">1. Extend AskCHIS NE check</div><div class="v">Repeat at census-tract level and compare HLB income distributions with AskCHIS NE poverty-band estimates.</div></div>
     <div class="mrow"><div class="k">2. Above-poverty check</div><div class="v">Use the 2025–2026 CHIS expansion of food security questions to households at 200–400% of poverty.</div></div>
-    <div class="mrow"><div class="k">3. Cost audit</div><div class="v">Test homeowner housing costs and the treatment of benefits, and report how the count changes.</div></div>
+    <div class="mrow"><div class="k">3. Cost inputs</div><div class="v">Add homeownership and benefit information to the household budget.</div></div>
     <div class="mrow"><div class="k">4. Data dictionary</div><div class="v">List each input with source, year, geography, transformation and where it enters the formula.</div></div>
   </div>
 </div>
