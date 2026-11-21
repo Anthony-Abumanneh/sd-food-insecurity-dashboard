@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>San Diego Food Insecurity Dashboard — HLB Methodology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div id="hdr"></div>
+<div class="mwrap">
+  <span class="badge">HLB METHODOLOGY</span>
+  <h1 class="mt">Household Living Budget<br>methodology</h1>
+  <p class="lede" style="font-size:19px;max-width:1200px">This page documents how food insecurity is estimated with the Household Living Budget (HLB) method in the current dashboard build. The dashboard is a working prototype for exploring food insecurity across San Diego County. It combines a household-level synthetic population, local cost-of-living estimates and a tract-to-ZIP crosswalk, and it is validated against the San Diego Hunger Coalition and survey estimates. The method is showcase-ready, but its validation for households above the poverty line is still being refined.</p>
+  <hr class="rule" style="margin:44px 0 0">
+
+  <div class="mblock">
+    <h3>Methodology status</h3>
+    <div class="mrow"><div class="k">Current status</div><div class="v">The dashboard should be interpreted as a <b>working decision-support prototype</b>, not as an official count of people going hungry. The HLB calculation reproduces the project's Phase 1 outputs exactly, but its total count is higher than survey-based estimates and is still being reviewed.</div></div>
+    <div class="mrow"><div class="k">What is stable</div><div class="v">Household food budgets, the money-left calculation, the food coverage ratio, the tract-to-ZIP crosswalk, and ZIP-level counts of food-insecure and severely food-insecure people for 2024.</div></div>
+    <div class="mrow"><div class="k">What is still being refined</div><div class="v"><b>Survey-based validation</b> of households above the poverty line that HLB counts as food insecure, the treatment of <b>homeowner housing costs</b>, and whether <b>benefits such as CalFresh</b> are counted as income.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>How the current HLB estimate is built</h3>
+    <div class="mrow"><div class="k">Base unit</div><div class="v"><b>Synthetic households</b> (1,171,123 rows, one per household) from <code>san_diego_ca_hlb_full_synpop_2024</code>, each with income, taxes, monthly costs, household size and age-group counts, located by census tract.</div></div>
+    <div class="mrow"><div class="k">Money left for food</div><div class="v">Monthly income after taxes minus non-food necessities.<span class="formula">Money left = (household income − taxes) ÷ 12 − (childcare + housing + transportation + broadband + health care + other costs)</span></div></div>
+    <div class="mrow"><div class="k">Food budget (F)</div><div class="v">USDA-based monthly cost per person by age group, adjusted for household size (1.20 / 1.10 / 1.05 / 1.00 / 0.95 for 1 / 2 / 3 / 4 / 5+ people).<span class="formula">F = size factor × (292.84·adults + 290.73·teens + 258.91·school-age + 176.78·preschool + 170.31·toddlers + 163.02·infants)</span></div></div>
+    <div class="mrow"><div class="k">Food coverage ratio</div><div class="v"><span class="formula">FCR = money left ÷ F</span>A household with <b>FCR &lt; 1</b> cannot afford its full food budget and everyone in it is counted as food insecure. <b>FCR &lt; −2</b> is severe: after necessities the household is short by more than twice its food budget.</div></div>
+    <div class="mrow"><div class="k">Depth of shortfall</div><div class="v">How far each household is from its food budget. Surplus money never offsets another household's shortfall.<span class="formula">Monthly shortfall = F − min(F, max(0, money left))
+Meals short = shortfall ÷ $3.84 per meal</span></div></div>
+    <div class="mrow"><div class="k">Cost per meal</div><div class="v"><b>$3.84</b> (default), Feeding America's market cost per meal for the county. The map also offers <b>$3.22</b>, derived from the USDA food plan ($292.84 ÷ about 91 meals). Meal cost is used only to express the dollar shortfall in meals; it does not change who is food insecure.</div></div>
+    <div class="mrow"><div class="k">Income groups</div><div class="v">Household income as a share of the 2024 federal poverty guideline ($15,060 plus $5,380 per extra person). Used to show how many food-insecure people a poverty-line rule would miss.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>Geographic levels shown in the dashboard</h3>
+    <p>Household food insecurity is built at the census-tract level and then allocated to ZIP codes.</p>
+    <div class="mrow"><div class="k">Census tracts</div><div class="v"><b>Where estimates are built.</b> The household file has tract only (no addresses), so households are summed by tract first.</div></div>
+    <div class="mrow"><div class="k">ZIP codes (ZCTAs)</div><div class="v"><b>Primary reporting geography.</b> Tract totals are split into ZCTAs with <code>sd_county_tract_zcta_household_population_crosswalk_2020.csv</code> (weight: <code>final_household_population_weight</code>). 107 ZCTAs are reported; 92562 and 92672 (mostly outside the county) are excluded.</div></div>
+    <div class="mrow"><div class="k">County</div><div class="v">County totals are the sum of the 107 ZIP codes.</div></div>
+    <div class="mrow"><div class="k">Map boundaries</div><div class="v">The map uses simplified 2010 ZCTA shapes. Five campus or base ZIPs (92092, 92093, 92096, 92136, 92182) have no shape in that file; they are still included in totals and search. Place labels are drawn at the most populous ZIP of each city.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>Indicators shown on the map</h3>
+    <div class="mrow"><div class="k">Food insecurity rate</div><div class="v">Food-insecure people ÷ modeled residents.</div></div>
+    <div class="mrow"><div class="k">Food-insecure people</div><div class="v">Residents in households with FCR &lt; 1.</div></div>
+    <div class="mrow"><div class="k">Severe rate</div><div class="v">Residents in households with FCR &lt; −2 ÷ modeled residents.</div></div>
+    <div class="mrow"><div class="k">Above 200% of poverty</div><div class="v">Share of food-insecure people whose household income is at or above 200% of the poverty guideline, the group a poverty-line rule would not count.</div></div>
+    <div class="mrow"><div class="k">Shortfall and meals</div><div class="v">Monthly food-budget shortfall per resident, and total meals short per month at $3.84.</div></div>
+    <div class="mrow"><div class="k">SDHC comparison</div><div class="v">San Diego Hunger Coalition nutrition insecurity rate (average of the March, June, September and December 2024 tables), and the HLB rate minus the SDHC rate.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>External reference layer: San Diego Hunger Coalition</h3>
+    <div class="mrow"><div class="k">What it is</div><div class="v">The San Diego Hunger Coalition publishes quarterly ZIP-level tables of estimated nutrition-insecure population and rate. It is not part of the HLB calculation.<br><br><b>Link:</b> <a href="https://www.sdhunger.org/maps-and-data-tables">sdhunger.org/maps-and-data-tables</a></div></div>
+    <div class="mrow"><div class="k">How it is used</div><div class="v">The four 2024 tables are matched to 102 of our 107 ZIP codes and shown as a comparison layer on the map.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>Current validation summary</h3>
+    <div class="mrow"><div class="k">Strong matches</div><div class="v">HLB food-insecure people track SDHC nutrition-insecure people closely across ZIP codes (r = 0.95, ρ = 0.97). Both identify the same high-need areas.</div></div>
+    <div class="mrow"><div class="k">Partial matches</div><div class="v">Rates agree less once population size is removed (r = 0.75 across 91 ZIPs with 1,000+ residents). A plain share of residents below 200% of poverty tracks SDHC more closely (r = 0.89), which is expected because SDHC is poverty-based and HLB adds households above it.</div></div>
+    <div class="mrow"><div class="k">Level check</div><div class="v">HLB counts 1.46M people (44.4% of households) as food insecure, about 1.8× SDHC's ~823K and about 3.4× Feeding America's ~430K. HLB puts every household below 200% of poverty at 100%, while the 2024 California Health Interview Survey reports 47.2% of California adults below 200% of poverty as food insecure. Cutting every household's housing cost by 40% still leaves 1.16M people.</div></div>
+    <div class="mrow"><div class="k">Main conclusion</div><div class="v">HLB supports <b>directional alignment</b> with SDHC on where food insecurity is concentrated, but its total count is <b>not yet validated</b>. It is best read as an upper-bound measure of households whose budgets cannot cover a full food budget, not a count of people going hungry.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>Known limitations</h3>
+    <div class="mrow"><div class="k">Budget, not behavior</div><div class="v">FCR &lt; 1 measures a budget shortfall. Survey food insecurity measures reported experiences (worrying about food, skipping meals), so the two are not expected to match exactly.</div></div>
+    <div class="mrow"><div class="k">Housing costs</div><div class="v">There is no homeownership field, so homeowner housing costs may be overstated for some households.</div></div>
+    <div class="mrow"><div class="k">Benefits and coping</div><div class="v">Households may cover part of a shortfall with CalFresh, family help or savings. Whether benefits are counted as income still needs to be confirmed.</div></div>
+    <div class="mrow"><div class="k">Synthetic population</div><div class="v">Households are modeled, not surveyed, and are allocated from tracts to ZIP codes by weights, so ZIP counts are estimates.</div></div>
+    <div class="mrow"><div class="k">File versions</div><div class="v">The household file is dated 20260811 while the glossary names 20260909; this should be reconciled before publication.</div></div>
+  </div>
+
+  <div class="mblock">
+    <h3>Next methodology steps</h3>
+    <div class="mrow"><div class="k">1. AskCHIS NE comparison</div><div class="v">Correlate HLB rates with AskCHIS Neighborhood Edition food insecurity estimates for San Diego ZIP codes and tracts.</div></div>
+    <div class="mrow"><div class="k">2. Above-poverty check</div><div class="v">Use the 2025–2026 CHIS expansion of food security questions to households at 200–400% of poverty.</div></div>
+    <div class="mrow"><div class="k">3. Cost audit</div><div class="v">Test homeowner housing costs and the treatment of benefits, and report how the count changes.</div></div>
+    <div class="mrow"><div class="k">4. Data dictionary</div><div class="v">List each input with source, year, geography, transformation and where it enters the formula.</div></div>
+  </div>
+</div>
+<script>header('method');</script>
+</body>
+</html>

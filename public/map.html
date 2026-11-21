@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>San Diego Food Insecurity Dashboard — Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<style>
+html,body{height:100%;overflow:hidden}
+.app{display:grid;grid-template-columns:94px 520px 1fr;height:calc(100vh - 78px)}
+.app.collapsed{grid-template-columns:94px 0 1fr}
+.app.collapsed .side{display:none}
+.rail{background:#0f172a;display:flex;flex-direction:column}
+.rail button{background:none;border:0;color:#fff;padding:20px 6px;font:700 14px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rail button.on{background:#fff;color:#0f172a;border-left:4px solid var(--teal)}
+.rail svg{width:26px;height:26px}
+.side{overflow-y:auto;border-right:1px solid var(--line);background:#fff}
+.side .hd{padding:24px 30px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.side .hd h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.side .hd p{margin:0;color:var(--muted);font-size:17px;line-height:1.45}
+.side .hd .x{background:none;border:0;font-size:26px;color:#475569;cursor:pointer;align-self:flex-start}
+.blk{padding:22px 30px 6px}
+.lab{font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--teal);text-transform:uppercase;margin:0 0 12px}
+select,input[type=text]{width:100%;font:500 18px Inter,sans-serif;padding:14px 16px;border:1px solid #d6dde3;border-radius:2px;background:#fff;color:#111827}
+.seg{display:grid;border:1px solid #d6dde3}
+.seg button{background:#fff;border:0;border-right:1px solid #d6dde3;padding:12px 6px;font:600 15px Inter,sans-serif;color:#475569;cursor:pointer;line-height:1.3}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#b9d6d3;color:#0f172a;outline:2px solid var(--teal);outline-offset:-2px}
+.srch{display:grid;grid-template-columns:1fr auto;gap:10px}
+.srch button{background:#fff;border:1px solid #d6dde3;font:800 17px Inter,sans-serif;color:var(--teal);padding:0 18px;cursor:pointer}
+.help{color:var(--muted);font-size:16px;line-height:1.5;margin:8px 0 0}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:18px 30px 22px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+.sw{width:62px;height:34px;background:var(--teal);border-radius:2px;position:relative;cursor:pointer;border:0}
+.sw:after{content:"";position:absolute;right:5px;top:5px;width:24px;height:24px;background:#fff}
+.sw.off{background:#cbd5e1}.sw.off:after{right:auto;left:5px}
+.mapwrap{position:relative;background:#eef1f2;overflow:hidden}
+#map{width:100%;height:100%;background:#eef1f2}
+.leaflet-container{font-family:Inter,sans-serif}
+.legend,.count,.tip,.ctl{z-index:800}
+.legend{position:absolute;top:22px;right:22px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.1);padding:20px 24px;width:400px}
+.legend b{font-size:21px;font-weight:800;display:block}
+.legend .s{color:var(--muted);font-size:16px;margin:6px 0 14px;line-height:1.45}
+.legend .ramp{height:14px;border-radius:7px}
+.legend .tk{display:flex;justify-content:space-between;color:#475569;font-size:14px;margin-top:6px}
+.ctl{position:absolute;left:22px;bottom:26px;display:flex;flex-direction:column;gap:12px}
+.ctl button{width:56px;height:56px;background:#fff;border:1px solid var(--line);font-size:26px;color:#334155;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.count{position:absolute;right:22px;bottom:22px;background:#fff;border:1px solid var(--line);padding:10px 18px;font-weight:600;font-size:16px}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.15);padding:12px 14px;font-size:14px;min-width:220px;display:none}
+.tip b{font-size:16px}
+.tip .r{display:flex;justify-content:space-between;gap:16px;margin-top:4px;color:#475569}
+.tip .r span:last-child{color:#111827;font-weight:700}
+.det .big{font-size:36px;font-weight:900;letter-spacing:-.03em;margin:4px 0}
+.det table{width:100%;border-collapse:collapse;font-size:16px}
+.det td{padding:9px 0;border-bottom:1px solid var(--line)}
+.det td:last-child{text-align:right;font-weight:700}
+.det .note{color:var(--muted);font-size:14px;line-height:1.5}
+.spark rect{fill:#3d6e7a}.spark rect.hi{fill:#d6a85a}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<div class="app" id="app">
+  <div class="rail">
+    <button id="t-ctl" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Data<br>Controls</button>
+    <button id="t-det"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Location<br>Details</button>
+    <button id="t-faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h0"/></svg>FAQs</button>
+  </div>
+  <aside class="side" id="side">
+    <div id="p-ctl">
+      <div class="hd"><div><h2>Data Controls</h2><p>Explore 2024 food insecurity across San Diego County.</p></div><button class="x" data-close>×</button></div>
+      <div class="blk"><p class="lab">Map layer</p>
+        <select id="metric">
+          <option value="rate">Food insecurity rate</option>
+          <option value="fi">Food-insecure people</option>
+          <option value="sevrate">Severe food insecurity rate</option>
+          <option value="above">Share of food insecure above 200% poverty</option>
+          <option value="shortpc">Monthly food shortfall per resident</option>
+          <option value="meals">Meals short per month ($3.84/meal)</option>
+          <option value="sdhc">SDHC nutrition insecurity rate (comparison)</option>
+          <option value="diff">HLB rate minus SDHC rate</option>
+        </select><p class="help" id="mhelp"></p></div>
+      <div class="blk"><p class="lab">Cost per meal</p>
+        <div class="seg" id="price" style="grid-template-columns:1fr 1fr"><button data-p="3.84" class="on">$3.84<br><small>Feeding America (default)</small></button><button data-p="3.22">$3.22<br><small>USDA-derived</small></button></div>
+        <p class="help">Changes only the "meals short" figures. Who counts as food insecure does not depend on meal cost.</p></div>
+      <div class="blk"><p class="lab">Search ZIP code</p>
+        <div class="srch"><input type="text" id="q" list="ziplist" placeholder="Search ZIP or city"><button id="go">Search</button></div><datalist id="ziplist"></datalist>
+        <p class="help">Type a ZIP code or city to zoom to it and open its details.</p></div>
+      <div class="tog" style="border-bottom:0;padding-bottom:6px">Show data on hover <button class="sw" id="hov" aria-label="Toggle hover"></button></div>
+      <div class="blk" style="padding-top:0"><p class="lab">Basemap</p><select id="basemap"></select><p class="help" id="bmhelp"></p></div>
+      <div class="blk"><p class="lab">Layer opacity</p><input type="range" id="opac" min="0.3" max="1" step="0.05" value="0.78" style="width:100%"></div>
+      <div class="blk"><p class="lab">County total</p><div id="ctot" class="det"></div></div>
+    </div>
+    <div id="p-det" style="display:none">
+      <div class="hd"><div><h2>Location Details</h2><p>Click a ZIP code on the map to see its numbers.</p></div><button class="x" data-close>×</button></div>
+      <div class="blk det" id="det"><p class="help">No ZIP code selected yet.</p></div>
+    </div>
+    <div id="p-faq" style="display:none">
+      <div class="hd"><div><h2>FAQs</h2><p>Quick answers about what the map shows.</p></div><button class="x" data-close>×</button></div>
+      <div class="blk det">
+        <p><b>Who counts as food insecure?</b><br><span class="note">People in households whose money left after taxes and necessities is less than their monthly food budget (food coverage ratio, FCR &lt; 1). Severe means FCR &lt; −2.</span></p>
+        <p><b>Why are some ZIPs grey?</b><br><span class="note">The boundary file (2010 ZCTAs) has no shapes for 92092, 92093, 92096, 92136 and 92182. Their numbers are still in county totals and in search.</span></p>
+        <p><b>How is this different from SDHC?</b><br><span class="note">SDHC estimates nutrition insecurity mainly among lower-income households. HLB also counts households above the poverty line whose costs leave too little for food, so its rates are higher.</span></p>
+        <p><b>Can I change the background map?</b><br><span class="note">Yes. Use Basemap in Data Controls to switch between street, satellite and (with a MapTiler key) light maps, and Layer opacity to see the streets under the colors.</span></p>
+      </div>
+    </div>
+  </aside>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="legend"><b id="lg-t"></b><div class="s" id="lg-s"></div><div class="ramp" id="lg-r"></div><div class="tk" id="lg-k"></div></div>
+    <div class="ctl"><button id="home" title="Reset view">⌂</button><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
+    <div class="count" id="count"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+</div>
+<script>
+header('map');
+const BAD=['#2f6f7a','#7fb5ad','#cfd6bf','#ecc98a','#d99a4e','#b5652f']; // low=teal → high=orange
+const DIV=['#2f6f7a','#7fb5ad','#e8e6d8','#ecc98a','#b5652f'];
+const META={
+ rate:{t:'Food insecurity rate',u:'share of residents in households with FCR < 1',ramp:BAD,f:v=>pct(v)},
+ fi:{t:'Food-insecure people',u:'residents in households with FCR < 1',ramp:BAD,f:v=>fmt(v)},
+ sevrate:{t:'Severe food insecurity rate',u:'share of residents in households with FCR < −2',ramp:BAD,f:v=>pct(v)},
+ above:{t:'Food insecure above 200% poverty',u:'share of food-insecure people a poverty-line rule would miss',ramp:BAD,f:v=>pct(v)},
+ shortpc:{t:'Food shortfall per resident',u:'monthly food-budget shortfall ($) per resident',ramp:BAD,f:v=>'$'+fmt(v)},
+ meals:{t:'Meals short per month',u:'food-budget shortfall ÷ cost per meal',ramp:BAD,f:v=>fmt(v)},
+ sdhc:{t:'SDHC nutrition insecurity rate',u:'San Diego Hunger Coalition, average of 4 quarterly 2024 tables',ramp:BAD,f:v=>pct(v)},
+ diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
+};
+let S={metric:'rate',price:3.84,hover:true,sel:null};
+let data,geo,byZip={},map,layer,base,opac=0.78;
+function val(z,m=S.metric){
+  if(!z.people) return null;
+  switch(m){case'rate':return z.fi/z.people;case'fi':return z.fi;case'sevrate':return z.severe/z.people;case'above':return z.fi?aboveFpl200(z)/z.fi:null;
+   case'shortpc':return z.short/z.people;case'meals':return z.short/S.price;case'sdhc':return z.sdhc_rate??null;case'diff':return z.sdhc_rate!=null?z.fi/z.people-z.sdhc_rate:null;}
+}
+function scale(){
+  const M=META[S.metric], vals=data.zips.filter(z=>z.people>=1000).map(z=>val(z)).filter(v=>v!=null&&isFinite(v)).sort(d3.ascending);
+  let lo=d3.quantile(vals,.03), hi=d3.quantile(vals,.97);
+  if(M.sym){const m=Math.max(Math.abs(lo),Math.abs(hi));lo=-m;hi=m;}
+  return {lo,hi,s:d3.scaleLinear().domain(M.ramp.map((_,i,a)=>lo+(hi-lo)*i/(a.length-1))).range(M.ramp).clamp(true)};
+}
+function render(){
+  const M=META[S.metric], sc=scale();
+  layer.setStyle(f=>{const z=byZip[f.properties.zip]; const v=z?val(z):null; const sel=f.properties.zip===S.sel;
+    return {fillColor:v==null||!isFinite(v)?'#d1d5db':sc.s(v),fillOpacity:opac,color:sel?'#0f172a':'#ffffff',weight:sel?3:0.8,opacity:1};});
+  layer.eachLayer(l=>{if(l.feature.properties.zip===S.sel) l.bringToFront();});
+  document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+', 2024';
+  document.getElementById('lg-r').style.background=`linear-gradient(90deg,${M.ramp.join(',')})`;
+  document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
+  document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':'All values from the 2024 HLB synthetic household population.';
+  const T=totals(data);
+  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severe (FCR &lt; −2)</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 200% poverty</td><td>${fmt(T.above200)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
+  if(S.sel) details(S.sel);
+}
+function details(zip){
+  const z=byZip[zip]; if(!z) return;
+  const parts=[['Below 150%',z.fi_lt150],['150–200%',z.fi_150_200],['200–300%',z.fi_200_300],['300–400%',z.fi_300_400],['400%+',z.fi_400p]], mx=Math.max(...parts.map(p=>p[1]))||1;
+  document.getElementById('det').innerHTML=`<p class="lab" style="margin-bottom:4px">ZIP ${z.zip}</p><div style="font-size:20px;font-weight:800">${z.city||'—'}</div>
+   <div class="mini-l" style="margin-top:16px">Food insecurity rate</div><div class="big">${pct(z.fi/z.people,1)}</div>
+   <div class="note">${fmt(z.fi)} of ${fmt(z.people)} residents · ${pct(z.severe/(z.fi||1))} of them severe</div>
+   <div class="mini-l" style="margin:18px 0 6px">Food-insecure people by income (% of poverty line)</div>
+   ${parts.map(p=>`<div style="display:grid;grid-template-columns:92px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:14px"><span style="color:#475569;font-weight:600">${p[0]}</span><div style="height:12px;background:#e8eef1;border-radius:3px"><div style="height:100%;width:${p[1]/mx*100}%;background:linear-gradient(90deg,#d6a85a,#3d6e7a);border-radius:3px"></div></div><span style="text-align:right;font-weight:700">${fmt(p[1])}</span></div>`).join('')}
+   <table style="margin-top:12px">
+    <tr><td>Households modeled</td><td>${fmt(z.hh)}</td></tr>
+    <tr><td>Food-insecure households</td><td>${fmt(z.fi_hh)} (${pct(z.fi_hh/z.hh)})</td></tr>
+    <tr><td>Severe (FCR &lt; −2)</td><td>${fmt(z.severe)}</td></tr>
+    <tr><td>Above 200% poverty</td><td>${fmt(aboveFpl200(z))}</td></tr>
+    <tr><td>Food shortfall / month</td><td>$${fmt(z.short)}</td></tr>
+    <tr><td>Meals short / month ($${S.price.toFixed(2)})</td><td>${fmt(z.short/S.price)}</td></tr>
+    <tr><td>SDHC nutrition insecure</td><td>${z.sdhc_ni!=null?fmt(z.sdhc_ni):'not in SDHC'}</td></tr>
+    <tr><td>SDHC rate</td><td>${z.sdhc_rate!=null?pct(z.sdhc_rate,1):'—'}</td></tr>
+   </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
+}
+function tab(id){
+  document.getElementById('app').classList.remove('collapsed');
+  ['ctl','det','faq'].forEach(k=>{document.getElementById('p-'+k).style.display=k===id?'':'none';document.getElementById('t-'+k).classList.toggle('on',k===id);});
+  setTimeout(()=>map&&map.invalidateSize(),0);
+}
+function select(zip,fly){
+  S.sel=zip; render(); details(zip); tab('det');
+  if(fly){layer.eachLayer(l=>{if(l.feature.properties.zip===zip) map.flyToBounds(l.getBounds(),{padding:[60,60],maxZoom:13,duration:.8});});}
+}
+const CFG=window.MAP_CONFIG||{};
+function basemapOptions(){
+  const o=[], k=CFG.maptilerKey;
+  if(k){
+    o.push(['light','Light (MapTiler)',`https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
+    o.push(['streets','Streets (MapTiler)',`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
+    o.push(['satellite','Satellite (MapTiler)',`https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
+  } else {
+    o.push(['streets','Streets (OpenStreetMap)','https://tile.openstreetmap.org/{z}/{x}/{y}.png','&copy; OpenStreetMap contributors',{}]);
+    o.push(['satellite','Satellite (Esri World Imagery)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','Imagery &copy; Esri',{}]);
+  }
+  o.push(['none','No basemap',null,'',{}]);
+  return o;
+}
+function setBase(id){
+  const opt=basemapOptions().find(o=>o[0]===id); if(base){map.removeLayer(base);base=null;}
+  if(opt&&opt[2]){base=L.tileLayer(opt[2],{attribution:opt[3],maxZoom:19,...opt[4]}).addTo(map);base.bringToBack();}
+}
+(async()=>{
+  data=await loadData(); geo=await (await fetch('sd_zips.json')).json();
+  data.zips.forEach(z=>byZip[z.zip]=z);
+  document.getElementById('ziplist').innerHTML=data.zips.map(z=>`<option value="${z.zip} — ${z.city}">`).join('');
+  map=L.map('map',{zoomControl:false}).setView([33.0,-116.8],9);
+  const bs=document.getElementById('basemap'), opts=basemapOptions();
+  bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'Add a MAPTILER_KEY variable in Railway to unlock the light basemap and higher-quality tiles.';
+  bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
+  const tip=document.getElementById('tip');
+  layer=L.geoJSON(geo,{onEachFeature:(f,l)=>{
+    l.on('mousemove',e=>{ if(!S.hover) return; const z=byZip[f.properties.zip]; if(!z) return; const p=e.containerPoint;
+      tip.style.display='block'; tip.style.left=(p.x+16)+'px'; tip.style.top=(p.y+16)+'px';
+      tip.innerHTML=`<b>ZIP ${z.zip}</b> · ${z.city}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div><div class="r"><span>Food insecure</span><span>${fmt(z.fi)} (${pct(z.fi/z.people)})</span></div><div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
+    l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
+  const home=()=>map.fitBounds(layer.getBounds(),{padding:[30,30]}); home();
+  document.getElementById('count').textContent=`${data.zips.length} ZIP codes loaded · ${geo.features.length} mapped`;
+  document.getElementById('home').onclick=home;
+  document.getElementById('zin').onclick=()=>map.zoomIn(); document.getElementById('zout').onclick=()=>map.zoomOut();
+  document.getElementById('opac').oninput=e=>{opac=+e.target.value;render();};
+  document.querySelectorAll('#price button').forEach(b=>b.onclick=()=>{S.price=+b.dataset.p;document.querySelectorAll('#price button').forEach(x=>x.classList.toggle('on',x===b));render();});
+  document.getElementById('metric').onchange=e=>{S.metric=e.target.value;render();};
+  document.getElementById('hov').onclick=e=>{S.hover=!S.hover;e.currentTarget.classList.toggle('off',!S.hover);tip.style.display='none';};
+  const go=()=>{const q=document.getElementById('q').value.trim().toLowerCase(); if(!q) return; const z=data.zips.find(z=>q.startsWith(z.zip))||data.zips.find(z=>(z.city||'').toLowerCase().includes(q)); if(z) select(z.zip,true);};
+  document.getElementById('go').onclick=go; document.getElementById('q').onkeydown=e=>{if(e.key==='Enter')go();};
+  document.getElementById('t-ctl').onclick=()=>tab('ctl'); document.getElementById('t-det').onclick=()=>tab('det'); document.getElementById('t-faq').onclick=()=>tab('faq');
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{document.getElementById('app').classList.add('collapsed');setTimeout(()=>map.invalidateSize(),0);});
+  render();
+})();
+</script>
+</body>
+</html>
