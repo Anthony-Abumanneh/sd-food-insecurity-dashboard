@@ -17,7 +17,7 @@ function aboveFpl150(z){ return z.fi-z.fi_lt150; }
 function aboveFpl200(z){ return z.fi_200_300+z.fi_300_400+z.fi_400p; }
 function totals(data){
   const Z=data.zips, S=k=>sum(Z.map(z=>z[k]||0));
-  return {zips:Z.length, hh:S('hh'), people:S('people'), fi:S('fi'), fiHh:S('fi_hh'), severe:S('severe'),
+  return {zips:Z.length, hh:S('hh'), people:S('people'), fi:S('fi'), fiHh:S('fi_hh'), severe:S('severe'), sevHh:S('sev_hh'),
     lt150:S('fi_lt150'), b150:S('fi_150_200'), b200:S('fi_200_300'), b300:S('fi_300_400'), b400:S('fi_400p'),
     above200:S('fi_200_300')+S('fi_300_400')+S('fi_400p'), above150:S('fi')-S('fi_lt150'), short:S('short'), meals:S('meals')};
 }
