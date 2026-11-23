@@ -215,19 +215,16 @@ function details(zip){
   const parts=[['Below 150%',z.fi_lt150],['150–200%',z.fi_150_200],['200–300%',z.fi_200_300],['300–400%',z.fi_300_400],['400%+',z.fi_400p]], mx=Math.max(...parts.map(p=>p[1]))||1;
   document.getElementById('det').innerHTML=`<p class="lab" style="margin-bottom:4px">ZIP ${z.zip}</p><div style="font-size:20px;font-weight:800">${z.city||'—'}</div>
    <div class="mini-l" style="margin-top:16px">Food insecurity rate</div><div class="big">${pct(z.fi/z.people,1)}</div>
-   <div class="note">${fmt(z.fi)} of ${fmt(z.people)} residents · ${pct(z.severe/(z.fi||1))} of them severe</div>
+   <div class="note">${fmt(z.fi)} of ${fmt(z.people)} residents</div>
    <div class="mini-l" style="margin:18px 0 6px">Food-insecure people by income (% of poverty line)</div>
    ${parts.map(p=>`<div style="display:grid;grid-template-columns:92px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:14px"><span style="color:#475569;font-weight:600">${p[0]}</span><div style="height:12px;background:#e8eef1;border-radius:3px"><div style="height:100%;width:${p[1]/mx*100}%;background:linear-gradient(90deg,#d6a85a,#3d6e7a);border-radius:3px"></div></div><span style="text-align:right;font-weight:700">${fmt(p[1])}</span></div>`).join('')}
    <table style="margin-top:12px">
-    <tr><td>Households modeled</td><td>${fmt(z.hh)}</td></tr>
-    <tr><td>Food-insecure households</td><td>${fmt(z.fi_hh)} (${pct(z.fi_hh/z.hh)})</td></tr>
-    <tr><td>Severely short</td><td>${fmt(z.severe)}</td></tr>
-    <tr><td>Above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
+    <tr><td>Residents</td><td>${fmt(z.people)}</td></tr>
+    <tr><td>People who can't afford food</td><td>${fmt(z.fi)}</td></tr>
+    <tr><td>People severely short</td><td>${fmt(z.severe)}</td></tr>
+    <tr><td>People above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
     <tr><td>Food shortfall / month</td><td>$${fmt(z.short)}</td></tr>
     <tr><td>Meals short / month ($${S.price.toFixed(2)})</td><td>${fmt(z.short/S.price)}</td></tr>
-    <tr><td>SDHC nutrition insecure</td><td>${z.sdhc_ni!=null?fmt(z.sdhc_ni):'not in SDHC'}</td></tr>
-    <tr><td>SDHC rate</td><td>${z.sdhc_rate!=null?pct(z.sdhc_rate,1):'—'}</td></tr>
-    <tr><td>AskCHIS NE low-income FI (adults)</td><td>${z.chis_rate!=null?pct(z.chis_rate,1)+' · '+fmt(z.chis_fi_adults):'—'}</td></tr>
    </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
 }
 function tab(id){
