@@ -5,7 +5,7 @@ const COST_PER_MEAL = 3.84;
 function header(active){
   const links=[['index.html','Insights','insights'],['map.html','Map','map'],['methodology.html','HLB Methodology','method'],['about.html','About Us','about'],['contact.html','Contact Us','contact']];
   document.getElementById('hdr').innerHTML =
-    `<header class="site-hdr"><a class="brand" href="index.html">${LOGO}<div><b>San Diego Food Insecurity Dashboard</b><span>Data Science Alliance (DSA) · Feeding San Diego</span></div></a>
+    `<header class="site-hdr"><a class="brand" href="index.html">${LOGO}<div><b>San Diego Food Insecurity Dashboard</b></div></a>
      <nav class="nav">${links.map(l=>`<a href="${l[0]}" class="${l[2]===active?'active':''}">${l[1]}</a>`).join('')}</nav></header>`;
 }
 async function loadData(){ return (await fetch('data.json')).json(); }

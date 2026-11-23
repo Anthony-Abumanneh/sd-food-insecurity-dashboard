@@ -85,6 +85,12 @@ select,input[type=text]{font-size:15px;padding:9px 12px}
 .count{right:14px;bottom:14px;padding:6px 12px;font-size:13px}
 .tip{font-size:13px}
 .det .big{font-size:28px}.det table{font-size:14px}.det td{padding:6px 0}.det .note{font-size:12.5px}
+
+.app.fullmap{grid-template-columns:0 0 1fr}
+.app.fullmap .rail,.app.fullmap .side{display:none}
+.ctl button svg{width:18px;height:18px}
+.legend{top:8px;right:8px;width:230px;padding:10px 12px}
+.legend b{font-size:13.5px}.legend .s{font-size:11.5px;margin:3px 0 8px;line-height:1.35}.legend .ramp{height:8px}.legend .tk{font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -139,7 +145,7 @@ select,input[type=text]{font-size:15px;padding:9px 12px}
   <div class="mapwrap">
     <div id="map"></div>
     <div class="legend"><b id="lg-t"></b><div class="s" id="lg-s"></div><div class="ramp" id="lg-r"></div><div class="tk" id="lg-k"></div></div>
-    <div class="ctl"><button id="home" title="Reset view">⌂</button><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
+    <div class="ctl"><button id="full" title="Hide side panel">⤢</button><button id="home" title="Reset view">⌂</button><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
     <div class="count" id="count"></div>
     <div class="tip" id="tip"></div>
   </div>
@@ -207,7 +213,7 @@ function details(zip){
    </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
 }
 function tab(id){
-  document.getElementById('app').classList.remove('collapsed');
+  document.getElementById('app').classList.remove('collapsed','fullmap');
   ['ctl','det','faq'].forEach(k=>{document.getElementById('p-'+k).style.display=k===id?'':'none';document.getElementById('t-'+k).classList.toggle('on',k===id);});
   setTimeout(()=>map&&map.invalidateSize(),0);
 }
@@ -250,6 +256,7 @@ function setBase(id){
     l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
   const home=()=>map.fitBounds(layer.getBounds(),{padding:[30,30]}); home();
   document.getElementById('count').textContent=`${data.zips.length} ZIP codes loaded · ${geo.features.length} mapped`;
+  document.getElementById('full').onclick=()=>{const a=document.getElementById('app');a.classList.toggle('fullmap');document.getElementById('full').title=a.classList.contains('fullmap')?'Show side panel':'Hide side panel';setTimeout(()=>map.invalidateSize(),0);};
   document.getElementById('home').onclick=home;
   document.getElementById('zin').onclick=()=>map.zoomIn(); document.getElementById('zout').onclick=()=>map.zoomOut();
   document.getElementById('opac').oninput=e=>{opac=+e.target.value;render();};
