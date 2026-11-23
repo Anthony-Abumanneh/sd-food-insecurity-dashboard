@@ -26,7 +26,7 @@
         <div class="kcard lt"><div class="klab">People who can't afford food</div><div class="kval" id="k-fi"></div><div class="knote" id="k-fi-n"></div></div>
         <div class="kcard"><div class="klab">Severely short</div><div class="kval" id="k-sev"></div><div class="knote" id="k-sev-n"></div></div>
         <div class="kcard"><div class="klab">Most people affected</div><div class="kval" id="k-top"></div><div class="knote" id="k-top-n"></div></div>
-        <div class="kcard lg"><div class="klab">Missed by a poverty-line rule</div><div class="kval" id="k-above"></div><div class="knote" id="k-above-n"></div></div>
+        <div class="kcard lg"><div class="klab">Missed by the old poverty rule</div><div class="kval" id="k-above"></div><div class="knote" id="k-above-n"></div></div>
       </div>
     </div>
   </div>
@@ -46,7 +46,7 @@
   <section id="priority-areas">
     <p class="eyebrow">Areas needing attention</p>
     <h2 class="sec">Top places that may need attention</h2>
-    <p class="lede">These are the ZIP codes with the highest share of residents in food-insecure households, among ZIPs with at least 5,000 modeled residents so the ranking is meaningful.</p>
+    <p class="lede">These are the ZIP codes with the highest share of residents in food-insecure households, among ZIPs with at least 5,000 residents.</p>
     <hr class="rule">
     <div class="card">
       <div class="card-hd"><h4>Highest food insecurity rates</h4><span class="chip">Top 5</span></div>
@@ -92,21 +92,6 @@
     </div>
   </section>
 
-  <section>
-    <p class="eyebrow">Validation context</p>
-    <h2 class="sec">External benchmarks used for validation</h2>
-    <p class="lede">These values compare HLB with the San Diego Hunger Coalition 2024 ZIP tables (102 matched ZIPs) and AskCHIS Neighborhood Edition survey estimates (93 San Diego ZIPs). HLB measures budget shortfall across all incomes, so its counts are expected to be higher than poverty-based and survey-based measures.</p>
-    <hr class="rule">
-    <div class="stats3">
-      <div class="stat"><div class="klab">Food-insecure people vs SDHC</div><div class="kval">r = 0.95</div><div class="knote">HLB food-insecure people vs SDHC nutrition-insecure people, 102 ZIPs (ρ = 0.97)</div></div>
-      <div class="stat"><div class="klab">Rate vs SDHC rate</div><div class="kval">r = 0.75</div><div class="knote">Share of residents, 91 ZIPs with 1,000+ residents. A plain below-200%-poverty share correlates 0.89</div></div>
-      <div class="stat"><div class="klab">HLB food-insecure households</div><div class="kval">44.4%</div><div class="knote">Households whose money left after necessities is below their food budget (FCR &lt; 1)</div></div>
-      <div class="stat"><div class="klab">Adult rate vs AskCHIS NE</div><div class="kval">r = 0.75</div><div class="knote">HLB vs AskCHIS NE low-income food insecurity, 93 San Diego ZIPs, 2023–24 (ρ = 0.84). SDHC vs AskCHIS: r = 0.70</div></div>
-      <div class="stat"><div class="klab">Low-income adults, HLB vs AskCHIS</div><div class="kval">420K vs 260K</div><div class="knote">Food-insecure adults below 200% of poverty: HLB counts all of them; AskCHIS NE estimates about 62% of HLB's low-income adults</div></div>
-      <div class="stat"><div class="klab">Above 200% of poverty</div><div class="kval">Next benchmark</div><div class="knote">CHIS currently asks food questions only below 200% FPL; the 2025–26 CHIS adds households at 200–400% FPL</div></div>
-      <div class="stat"><div class="klab">Other San Diego counts</div><div class="kval">~430K–820K</div><div class="knote">Feeding America county estimate (2024 data) to SDHC nutrition insecure (2024 tables), vs HLB 1.46M</div></div>
-    </div>
-  </section>
 
 </main>
 <script>
@@ -118,7 +103,7 @@ header('insights');
   set('k-fi',fmtM(T.fi,2)); set('k-fi-n',`Nearly half of San Diego County residents (${pct(T.fi/T.people)})`);
   set('k-sev',fmt(T.severe)); set('k-sev-n',`${pct(T.severe/T.fi)} of them: basic costs exceed income by more than twice their food budget`);
   const most=[...Z].sort((a,b)=>b.fi-a.fi)[0]; set('k-top',most.zip); set('k-top-n',`${most.city}: ${fmt(most.fi)} residents (${pct(most.fi/most.people)}) can't afford food`);
-  set('k-above',pct(T.above200/T.fi)); set('k-above-n',`${fmt(T.above200)} people who can't afford food live above 200% of the poverty line`);
+  set('k-above',pct(T.above150/T.fi)); set('k-above-n',`${fmt(T.above150)} people who can't afford food live above 150% of the poverty line`);
   set('g-zip',T.zips); set('g-hh',fmtM(T.hh,2)); 
   set('g-short','$'+fmtM(T.short,1)); set('g-meals',fmtM(T.meals,1));
   document.querySelector('#top5 tbody').innerHTML=big.slice(0,5).map((z,i)=>`<tr>
@@ -126,7 +111,7 @@ header('insights');
     <td><div class="tn">ZIP ${z.zip}</div><div class="ts">${z.city}</div></td>
     <td><div class="mini-l">Food insecure</div><div class="mini-v">${pct(z.rate,1)}</div></td>
     <td><div class="mini-l">People</div><div class="mini-v">${fmt(z.fi)}</div><div class="ts">of ${fmt(z.people)} residents</div></td>
-    <td><div class="mini-l">Severe (FCR &lt; −2)</div><div class="mini-v t">${pct(z.severe/z.fi)}</div><div class="ts">${pct(aboveFpl200(z)/z.fi)} above 200% of poverty</div></td></tr>`).join('');
+    <td><div class="mini-l">Severe (FCR &lt; −2)</div><div class="mini-v t">${pct(z.severe/z.fi)}</div><div class="ts">${pct(aboveFpl150(z)/z.fi)} above 150% of poverty</div></td></tr>`).join('');
   const geo=await (await fetch('sd_zips.json')).json(), topset=new Set(big.slice(0,5).map(z=>z.zip));
   const path=d3.geoPath(d3.geoMercator().fitSize([540,400],geo));
   d3.select('#minimap').append('g').attr('transform','translate(10,10)').selectAll('path').data(geo.features).join('path')
@@ -153,7 +138,7 @@ header('insights');
   document.getElementById('fcrbars').innerHTML=H2.map(h=>`<div class="hbar"><div class="n">FCR ${h.bin}</div><div class="tr"><div class="fl" style="width:${h.people/mx*100}%"></div></div><div class="v">${fmt(h.people/1e3)}K</div></div>`).join('')+`<div class="src">Synthetic household population, unweighted by ZIP. FCR below 1 is food insecure; below −2 is severe.</div>`;
   document.getElementById('evidence').innerHTML=[
     ['Food-insecure households',fmt(T.fiHh),`${pct(T.fiHh/T.hh,1)} of modeled households cannot afford their full food budget.`],
-    ['Missed by a poverty-line rule',fmt(T.above200),`Food-insecure people in households at or above 200% of poverty (${pct(T.above200/T.fi)}).`],
+    ['Missed by the old poverty rule',fmt(T.above150),`People who can't afford food but live above 150% of the poverty line, the old method's cutoff (${pct(T.above150/T.fi)}).`],
     ['Severely food insecure',fmt(T.severe),'People whose money left after necessities is below −2 times their food budget.'],
     ['Shortfall per food-insecure person','$'+fmt(T.short/T.fi),'Average monthly food-budget shortfall per person in a food-insecure household.']
   ].map(e=>`<div class="kcard lt" style="background:#fff"><div class="klab">${e[0]}</div><div class="kval" style="font-size:34px">${e[1]}</div><div class="knote">${e[2]}</div></div>`).join('');

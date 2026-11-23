@@ -79,7 +79,7 @@ select,input[type=text]{width:100%;font:500 18px Inter,sans-serif;padding:14px 1
           <option value="rate">Food insecurity rate</option>
           <option value="fi">Food-insecure people</option>
           <option value="sevrate">Severe food insecurity rate</option>
-          <option value="above">Share of food insecure above 200% poverty</option>
+          <option value="above">Share of food insecure above 150% poverty</option>
           <option value="shortpc">Monthly food shortfall per resident</option>
           <option value="meals">Meals short per month ($3.84/meal)</option>
           <option value="sdhc">SDHC nutrition insecurity rate (comparison)</option>
@@ -128,7 +128,7 @@ const META={
  rate:{t:'Food insecurity rate',u:'share of residents in households with FCR < 1',ramp:BAD,f:v=>pct(v)},
  fi:{t:'Food-insecure people',u:'residents in households with FCR < 1',ramp:BAD,f:v=>fmt(v)},
  sevrate:{t:'Severe food insecurity rate',u:'share of residents in households with FCR < −2',ramp:BAD,f:v=>pct(v)},
- above:{t:'Food insecure above 200% poverty',u:'share of food-insecure people a poverty-line rule would miss',ramp:BAD,f:v=>pct(v)},
+ above:{t:'Food insecure above 150% poverty',u:'share of food-insecure people the old 150% poverty rule would miss',ramp:BAD,f:v=>pct(v)},
  shortpc:{t:'Food shortfall per resident',u:'monthly food-budget shortfall ($) per resident',ramp:BAD,f:v=>'$'+fmt(v)},
  meals:{t:'Meals short per month',u:'food-budget shortfall ÷ cost per meal',ramp:BAD,f:v=>fmt(v)},
  sdhc:{t:'SDHC nutrition insecurity rate',u:'San Diego Hunger Coalition, average of 4 quarterly 2024 tables',ramp:BAD,f:v=>pct(v)},
@@ -140,7 +140,7 @@ let S={metric:'rate',price:3.84,hover:true,sel:null};
 let data,geo,byZip={},map,layer,base,opac=0.78;
 function val(z,m=S.metric){
   if(!z.people) return null;
-  switch(m){case'rate':return z.fi/z.people;case'fi':return z.fi;case'sevrate':return z.severe/z.people;case'above':return z.fi?aboveFpl200(z)/z.fi:null;
+  switch(m){case'rate':return z.fi/z.people;case'fi':return z.fi;case'sevrate':return z.severe/z.people;case'above':return z.fi?aboveFpl150(z)/z.fi:null;
    case'shortpc':return z.short/z.people;case'meals':return z.short/S.price;case'sdhc':return z.sdhc_rate??null;case'diff':return z.sdhc_rate!=null?z.fi/z.people-z.sdhc_rate:null;case'chis':return z.chis_rate??null;case'chisdiff':return z.chis_rate!=null?z.hlb_rate_adults-z.chis_rate:null;}
 }
 function scale(){
@@ -159,7 +159,7 @@ function render(){
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
   document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
-  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severe (FCR &lt; −2)</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 200% poverty</td><td>${fmt(T.above200)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
+  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severe (FCR &lt; −2)</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
   if(S.sel) details(S.sel);
 }
 function details(zip){
@@ -174,7 +174,7 @@ function details(zip){
     <tr><td>Households modeled</td><td>${fmt(z.hh)}</td></tr>
     <tr><td>Food-insecure households</td><td>${fmt(z.fi_hh)} (${pct(z.fi_hh/z.hh)})</td></tr>
     <tr><td>Severe (FCR &lt; −2)</td><td>${fmt(z.severe)}</td></tr>
-    <tr><td>Above 200% poverty</td><td>${fmt(aboveFpl200(z))}</td></tr>
+    <tr><td>Above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
     <tr><td>Food shortfall / month</td><td>$${fmt(z.short)}</td></tr>
     <tr><td>Meals short / month ($${S.price.toFixed(2)})</td><td>${fmt(z.short/S.price)}</td></tr>
     <tr><td>SDHC nutrition insecure</td><td>${z.sdhc_ni!=null?fmt(z.sdhc_ni):'not in SDHC'}</td></tr>
