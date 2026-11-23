@@ -73,7 +73,7 @@ select,input[type=text]{width:100%;font:500 18px Inter,sans-serif;padding:14px 1
   </div>
   <aside class="side" id="side">
     <div id="p-ctl">
-      <div class="hd"><div><h2>Data Controls</h2><p>Explore 2024 food insecurity across San Diego County.</p></div><button class="x" data-close>×</button></div>
+      <div class="hd"><div><h2>Data Controls</h2><p>Explore 2026 food insecurity across San Diego County.</p></div><button class="x" data-close>×</button></div>
       <div class="blk"><p class="lab">Map layer</p>
         <select id="metric">
           <option value="rate">Food insecurity rate</option>
@@ -154,10 +154,10 @@ function render(){
   layer.setStyle(f=>{const z=byZip[f.properties.zip]; const v=z?val(z):null; const sel=f.properties.zip===S.sel;
     return {fillColor:v==null||!isFinite(v)?'#d1d5db':sc.s(v),fillOpacity:opac,color:sel?'#0f172a':'#ffffff',weight:sel?3:0.8,opacity:1};});
   layer.eachLayer(l=>{if(l.feature.properties.zip===S.sel) l.bringToFront();});
-  document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+', 2024';
+  document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+(['sdhc','chis'].includes(S.metric)?'':', 2026');
   document.getElementById('lg-r').style.background=`linear-gradient(90deg,${M.ramp.join(',')})`;
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
-  document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'All values from the 2024 HLB synthetic household population.';
+  document.getElementById('mhelp').textContent=S.metric==='sdhc'||S.metric==='diff'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
   document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severe (FCR &lt; −2)</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 200% poverty</td><td>${fmt(T.above200)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
   if(S.sel) details(S.sel);

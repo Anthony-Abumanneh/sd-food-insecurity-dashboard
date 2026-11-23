@@ -24,9 +24,9 @@
       <p class="sub">A quick summary of how widespread food insecurity is in San Diego County under the HLB method and what patterns stand out most.</p>
       <div class="kgrid">
         <div class="kcard lt"><div class="klab">People who can't afford food</div><div class="kval" id="k-fi"></div><div class="knote" id="k-fi-n"></div></div>
-        <div class="kcard"><div class="klab">Severely food insecure</div><div class="kval" id="k-sev"></div><div class="knote" id="k-sev-n"></div></div>
-        <div class="kcard"><div class="klab">Highest-rate ZIP</div><div class="kval" id="k-top"></div><div class="knote" id="k-top-n"></div></div>
-        <div class="kcard lg"><div class="klab">Above 200% of poverty</div><div class="kval" id="k-above"></div><div class="knote" id="k-above-n"></div></div>
+        <div class="kcard"><div class="klab">Severely short</div><div class="kval" id="k-sev"></div><div class="knote" id="k-sev-n"></div></div>
+        <div class="kcard"><div class="klab">Most people affected</div><div class="kval" id="k-top"></div><div class="knote" id="k-top-n"></div></div>
+        <div class="kcard lg"><div class="klab">Missed by a poverty-line rule</div><div class="kval" id="k-above"></div><div class="knote" id="k-above-n"></div></div>
       </div>
     </div>
   </div>
@@ -36,10 +36,10 @@
     <h2 class="sec">Current coverage and data context</h2>
     <hr class="rule">
     <div class="stats4">
-      <div class="stat"><div class="klab">ZIP codes</div><div class="kval" id="g-zip"></div><div class="knote">ZCTAs reported in San Diego County (92562 and 92672 excluded)</div></div>
-      <div class="stat"><div class="klab">Households modeled</div><div class="kval" id="g-hh"></div><div class="knote" id="g-hh-n"></div></div>
-      <div class="stat"><div class="klab">Monthly food budget shortfall</div><div class="kval" id="g-short"></div><div class="knote">Dollars food-insecure households are short of a full food budget each month</div></div>
-      <div class="stat"><div class="klab">Meals short / month</div><div class="kval" id="g-meals"></div><div class="knote">The same shortfall expressed in meals at $3.84 per meal</div></div>
+      <div class="stat"><div class="klab">ZIP codes</div><div class="kval" id="g-zip"></div></div>
+      <div class="stat"><div class="klab">Households modeled</div><div class="kval" id="g-hh"></div></div>
+      <div class="stat"><div class="klab">Monthly food shortfall</div><div class="kval" id="g-short"></div></div>
+      <div class="stat"><div class="klab">Meals short / month</div><div class="kval" id="g-meals"></div></div>
     </div>
   </section>
 
@@ -115,11 +115,11 @@ header('insights');
   const data=await loadData(), T=totals(data), Z=data.zips;
   const set=(id,v)=>document.getElementById(id).innerHTML=v;
   const big=Z.filter(z=>z.people>=5000).map(z=>({...z,rate:z.fi/z.people})).sort((a,b)=>b.rate-a.rate);
-  set('k-fi',fmtM(T.fi,2)); set('k-fi-n',`${pct(T.fi/T.people,1)} of modeled residents (FCR &lt; 1)`);
-  set('k-sev',fmt(T.severe)); set('k-sev-n',`${pct(T.severe/T.fi)} of food-insecure people have FCR &lt; −2`);
-  set('k-top',big[0].zip); set('k-top-n',`${big[0].city}: ${pct(big[0].rate)} of residents`);
-  set('k-above',pct(T.above200/T.fi)); set('k-above-n',`${fmt(T.above200)} food-insecure people a poverty-line rule would miss`);
-  set('g-zip',T.zips); set('g-hh',fmtM(T.hh,2)); set('g-hh-n',`${fmt(T.people)} residents in the 2024 synthetic population`);
+  set('k-fi',fmtM(T.fi,2)); set('k-fi-n',`Nearly half of San Diego County residents (${pct(T.fi/T.people)})`);
+  set('k-sev',fmt(T.severe)); set('k-sev-n',`${pct(T.severe/T.fi)} of them: basic costs exceed income by more than twice their food budget`);
+  const most=[...Z].sort((a,b)=>b.fi-a.fi)[0]; set('k-top',most.zip); set('k-top-n',`${most.city}: ${fmt(most.fi)} residents (${pct(most.fi/most.people)}) can't afford food`);
+  set('k-above',pct(T.above200/T.fi)); set('k-above-n',`${fmt(T.above200)} people who can't afford food live above 200% of the poverty line`);
+  set('g-zip',T.zips); set('g-hh',fmtM(T.hh,2)); 
   set('g-short','$'+fmtM(T.short,1)); set('g-meals',fmtM(T.meals,1));
   document.querySelector('#top5 tbody').innerHTML=big.slice(0,5).map((z,i)=>`<tr>
     <td><span class="rk">${i+1}</span></td>
