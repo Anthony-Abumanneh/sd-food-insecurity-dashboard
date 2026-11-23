@@ -38,7 +38,7 @@ Meals short = shortfall ÷ $3.84 per meal</span></div></div>
     <h3>Geographic levels shown in the dashboard</h3>
     <p>Household food insecurity is built at the census-tract level and then allocated to ZIP codes.</p>
     <div class="mrow"><div class="k">Census tracts</div><div class="v"><b>Where estimates are built.</b> The household file has tract only (no addresses), so households are summed by tract first.</div></div>
-    <div class="mrow"><div class="k">ZIP codes (ZCTAs)</div><div class="v"><b>Primary reporting geography.</b> Tract totals are split into ZCTAs with <code>sd_county_tract_zcta_household_population_crosswalk_2020.csv</code> (weight: <code>final_household_population_weight</code>). 107 ZCTAs are reported; 92562 and 92672 (mostly outside the county) are excluded.</div></div>
+    <div class="mrow"><div class="k">ZIP codes (ZCTAs)</div><div class="v"><b>Primary reporting geography.</b> Census tract totals are split into ZIP codes based on where households live in each tract. 107 ZIP codes are reported; 92562 and 92672 are mostly outside the county and are excluded.</div></div>
     <div class="mrow"><div class="k">County</div><div class="v">County totals are the sum of the 107 ZIP codes.</div></div>
     <div class="mrow"><div class="k">Map boundaries</div><div class="v">The map uses simplified 2010 ZCTA shapes. Five campus or base ZIPs (92092, 92093, 92096, 92136, 92182) have no shape in that file; they are still included in totals and search. Place labels are drawn at the most populous ZIP of each city.</div></div>
   </div>
