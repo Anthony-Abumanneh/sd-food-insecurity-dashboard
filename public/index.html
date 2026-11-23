@@ -146,10 +146,10 @@ header('insights');
   document.getElementById('incomes').innerHTML=G.map(g=>{const s=grp(g[1]);return `<div class="reg"><div class="top"><div class="r1"><b>${g[0]}</b><span class="sc">${pct(s.fi)}</span></div><div class="s2">Households in group: ${fmt(s.h)}</div></div>
     <div class="bot"><div class="mini-l">Severely short</div><div class="w">${pct(s.sev)}</div><div class="wv">of households in this group</div><p>${g[2]}</p></div></div>`;}).join('');
   const H2=data.fcr_hist, mx=Math.max(...H2.map(h=>h.people));
-  const fb=[['Can\'t afford food (all, including severe)',T.fi],['Severely short',T.severe]], fmx=T.fi;
-  document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget. They are included in the first bar.</div>`;
+  const fb=[['Can\'t afford food',T.fi],['Severely short',T.severe]], fmx=T.fi;
+  document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget.</div>`;
   document.getElementById('evidence').innerHTML=[
-    ['Food-insecure people (including severe)',fmt(T.fi),`${pct(T.fi/T.people,1)} of residents live in households that cannot afford their full food budget.`],
+    ['Food-insecure people',fmt(T.fi),`${pct(T.fi/T.people,1)} of residents live in households that cannot afford their full food budget.`],
     ['Missed by the old poverty rule',fmt(T.above150),`People who can't afford food but live above 150% of the poverty line, the old method's cutoff (${pct(T.above150/T.fi)}).`],
     ['Severely short people',fmt(T.severe),`${pct(T.severe/T.fi)} of food-insecure people: basic costs exceed income by more than twice their food budget.`],
     ['Shortfall per food-insecure person','$'+fmt(T.short/T.fi),'Average monthly food-budget shortfall per person in a food-insecure household.']
