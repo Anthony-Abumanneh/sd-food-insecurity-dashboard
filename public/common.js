@@ -1,5 +1,5 @@
 // Shared helpers for the HLB Food Insecurity dashboard
-const LOGO = '<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 42 L28 42 L20 22 L12 42 L3 42 Z" fill="#fff"/><path d="M20 26 l2.2 5 -2.2 -1.2 -2.2 1.2z" fill="#3f6f7c"/></svg>';
+const LOGO = '<img src="logo.png" alt="" aria-hidden="true">';
 const COST_PER_MEAL = 3.84;
 
 function header(active){
