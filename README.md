@@ -1,4 +1,4 @@
-# San Diego Food Insecurity Dashboard (prototype)
+# San Diego Food Insecurity Dashboard
 
 Household Living Budget (HLB) food insecurity for San Diego County ZIP codes, 2024.
 Data Science Alliance (DSA) with Feeding San Diego.
