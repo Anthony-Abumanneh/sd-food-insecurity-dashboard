@@ -143,7 +143,7 @@ header('insights');
   svg.append('text').attr('x',(W+m.l)/2).attr('y',H-14).attr('text-anchor','middle').attr('font-weight',700).attr('fill','#475569').attr('font-size',14).text('Share of residents food insecure');
   svg.append('text').attr('transform',`translate(16,${(H-m.b)/2}) rotate(-90)`).attr('text-anchor','middle').attr('font-weight',700).attr('fill','#475569').attr('font-size',14).text('Number of ZIP codes');
   const B=data.bands, grp=(names)=>{const rows=B.filter(b=>names.includes(b.band)),h=sum(rows.map(r=>r.households));return {h,fi:sum(rows.map(r=>r.fi_rate*r.households))/h,sev:sum(rows.map(r=>r.severe_rate*r.households))/h};};
-  const G=[['Below 200% of poverty',['Below 100%','100–150%','150–200%'],'Every household in this group falls short of the food budget. Prioritize CalFresh enrollment and emergency food access.'],
+  const G=[['Below 200% of poverty',['Below 100%','100–150%','150–200%'],'Every household in this group falls short of the food budget.'],
            ['200–300% of poverty',['200–300%'],'Nearly all are short, about half severely. These working households are mostly above benefit cutoffs.'],
            ['300–400% of poverty',['300–400%'],'Most are short but few severely. High housing and childcare costs leave little room for food.'],
            ['400% of poverty and above',['400–500%','500%+'],'Few households are short. Incomes at this level generally cover necessities and a full food budget.']];
