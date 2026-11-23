@@ -12,7 +12,8 @@
 <script src="common.js"></script>
 <style>
 html,body{height:100%;overflow:hidden}
-.app{display:grid;grid-template-columns:94px 520px 1fr;height:calc(100vh - 78px)}
+.app{display:grid;grid-template-columns:94px 520px 1fr;flex:1;min-height:0}
+body{display:flex;flex-direction:column}#hdr{flex:none}
 .app.collapsed{grid-template-columns:94px 0 1fr}
 .app.collapsed .side{display:none}
 .rail{background:#0f172a;display:flex;flex-direction:column}
