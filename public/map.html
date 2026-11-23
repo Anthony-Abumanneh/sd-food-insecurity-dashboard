@@ -111,6 +111,7 @@ select,input[type=text]{font-size:15px;padding:9px 12px}
           <option value="sevrate">% of residents severely short</option>
           <option value="above">% the old method would have missed</option>
           <option value="meals"># of meals short per month</option>
+          <option value="sdhc">San Diego Hunger Coalition estimate</option>
           <option value="chis">UCLA survey estimate (AskCHIS NE)</option>
         </select><p class="help" id="mhelp"></p></div>
       <div class="blk"><p class="lab">Cost per meal</p>
@@ -183,7 +184,7 @@ function render(){
   document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+(['sdhc','chis'].includes(S.metric)?'':', 2026');
   document.getElementById('lg-r').style.background=`linear-gradient(90deg,${M.ramp.join(',')})`;
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
-  document.getElementById('mhelp').textContent=S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
+  document.getElementById('mhelp').textContent=S.metric==='sdhc'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
   document.getElementById('ctot').innerHTML=`<table><tr><td>Residents modeled</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
   if(S.sel) details(S.sel);
