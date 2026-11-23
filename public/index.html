@@ -81,8 +81,8 @@
     <hr class="rule">
     <div class="two" style="margin-top:0">
       <div class="card">
-        <div class="card-hd"><h4>How far money left stretches</h4><span class="chip">Food coverage ratio</span></div>
-        <p class="d">Residents by food coverage ratio: money left after necessities divided by the food budget. Below 1 means the household cannot afford its full food budget.</p>
+        <div class="card-hd"><h4>Who can't afford food</h4><span class="chip">Residents</span></div>
+        <p class="d">Residents in households that cannot afford their full food budget after necessities, and the part of them who are severely short.</p>
         <div id="fcrbars"></div>
       </div>
       <div class="card">
@@ -146,7 +146,8 @@ header('insights');
   document.getElementById('incomes').innerHTML=G.map(g=>{const s=grp(g[1]);return `<div class="reg"><div class="top"><div class="r1"><b>${g[0]}</b><span class="sc">${pct(s.fi)}</span></div><div class="s2">Households in group: ${fmt(s.h)}</div></div>
     <div class="bot"><div class="mini-l">Severely short</div><div class="w">${pct(s.sev)}</div><div class="wv">of households in this group</div><p>${g[2]}</p></div></div>`;}).join('');
   const H2=data.fcr_hist, mx=Math.max(...H2.map(h=>h.people));
-  document.getElementById('fcrbars').innerHTML=H2.map(h=>`<div class="hbar"><div class="n">FCR ${h.bin}</div><div class="tr"><div class="fl" style="width:${h.people/mx*100}%"></div></div><div class="v">${fmt(h.people/1e3)}K</div></div>`).join('')+`<div class="src">Below 1 is food insecure; below −2 is severely short.</div>`;
+  const fb=[['Can\'t afford food (all, including severe)',T.fi],['Severely short',T.severe]], fmx=T.fi;
+  document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget. They are included in the first bar.</div>`;
   document.getElementById('evidence').innerHTML=[
     ['Food-insecure households',fmt(T.fiHh),`${pct(T.fiHh/T.hh,1)} of households cannot afford their full food budget.`],
     ['Missed by the old poverty rule',fmt(T.above150),`People who can't afford food but live above 150% of the poverty line, the old method's cutoff (${pct(T.above150/T.fi)}).`],
