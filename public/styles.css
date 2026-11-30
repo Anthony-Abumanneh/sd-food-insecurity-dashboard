@@ -90,11 +90,11 @@ h1.mt{font-size:clamp(31px,3.76vw,54px);letter-spacing:-.045em;line-height:1.02;
 .mblock{border:1px solid var(--line);border-radius:2px;position:relative;padding:24px 31px 21px 37px;margin:26px 0;background:#fff}
 .mblock:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(#d6a85a,#9fc9c2)}
 .mblock h3{font-size:18.9px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
-.mblock>p{color:var(--body);font-size:13.1px;line-height:1.7;margin:0 0 8px}
-.mrow{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}
+.mblock>p{color:var(--body);font-size:15px;line-height:1.6;margin:0 0 8px}
+.mrow{display:grid;grid-template-columns:224px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}
-.mrow .k{color:var(--teal);font-weight:800;font-size:13.1px}
-.mrow .v{color:var(--body);font-size:13.1px;line-height:1.7}
+.mrow .k{color:var(--teal);font-weight:800;font-size:14.5px}
+.mrow .v{color:var(--body);font-size:15px;line-height:1.6}
 .mrow .v b{color:var(--ink)}
 code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 7px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;color:#0f172a}
 .formula{display:block;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 11px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.7px;color:#0f172a;white-space:pre-wrap}
