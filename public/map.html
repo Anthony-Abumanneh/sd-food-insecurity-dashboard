@@ -139,6 +139,15 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
 .legend b{font-size:12px}.legend .s{font-size:10px;margin:2px 0 7px}.legend .ramp{height:7px}.legend .tk{font-size:9px}
 .ctl{gap:6px}.ctl button{width:32px;height:32px;font-size:16px}.ctl button svg{width:15px;height:15px}
 .embed #hdr{display:none}
+/* view modes */
+.mode{position:absolute;left:14px;top:14px;z-index:500;display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(15,23,42,.1)}
+.mode button{border:0;background:none;font:600 11.5px Inter,sans-serif;color:#475569;padding:6px 13px;border-radius:999px;cursor:pointer}
+.mode button.on{background:var(--teal);color:#fff}
+.mode-fixed #home,.mode-fixed #zin,.mode-fixed #zout{display:none}
+.mode-fixed #map{cursor:default}
+path.z:hover{stroke:#0f172a;stroke-width:1.6px}
+.mode-fixed #map>g{filter:drop-shadow(0 3px 8px rgba(15,23,42,.18))}
+.leaflet-interactive:hover{stroke:#0f172a;stroke-width:1.6px}
 </style>
 </head>
 <body>
@@ -185,9 +194,10 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
       </div>
     </div>
   </aside>
-  <div class="mapwrap">
+  <div class="mapwrap mode-fixed" id="mapwrap">
     <div id="map"></div>
     <div class="legend"><b id="lg-t"></b><div class="s" id="lg-s"></div><div class="ramp" id="lg-r"></div><div class="tk" id="lg-k"></div></div>
+    <div class="mode" id="mode"><button data-m="fixed" class="on" title="Map fills the space and stays still">Fixed</button><button data-m="explore" title="Drag and zoom the map">Explore</button></div>
     <div class="ctl"><button id="full" title="Hide side panel">⤢</button><button id="home" title="Reset view">⌂</button><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button></div>
     <div class="count" id="count"></div>
     <div class="tip" id="tip"></div>
@@ -209,7 +219,7 @@ const META={
  chisdiff:{t:'HLB minus AskCHIS NE',u:'percentage points, adults; HLB counts all incomes, CHIS only below 200% FPL',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true},
  diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
 };
-let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip'};
+let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip',mode:'fixed'};
 let data,geo,byZip={},map,layer,base,opac=0.78,ZD,ZG,TD=null,TG=null,tip;
 const unitName=z=>S.level==='zip'?`ZIP ${z.zip}`:`Census tract ${z.name}`;
 function val(z,m=S.metric){
@@ -256,7 +266,15 @@ function tab(id){
   ['ctl','det','faq'].forEach(k=>{document.getElementById('p-'+k).style.display=k===id?'':'none';document.getElementById('t-'+k).classList.toggle('on',k===id);});
   setTimeout(()=>map&&map.invalidateSize(),0);
 }
+function setMode(m){
+  S.mode=m; document.getElementById('mapwrap').classList.toggle('mode-fixed',m==='fixed');
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const h=['dragging','touchZoom','doubleClickZoom','boxZoom','keyboard']; h.forEach(k=>map[k]&&(m==='fixed'?map[k].disable():map[k].enable()));
+  if(m==='explore'&&!window.EMBED) map.scrollWheelZoom.enable(); else map.scrollWheelZoom.disable();
+  map.invalidateSize(); map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:m==='fixed'?[10,10]:[30,30]});
+}
 function select(zip,fly){
+  if(fly&&S.mode==='fixed') setMode('explore');
   S.sel=zip; render(); details(zip); tab('det');
   if(fly){layer.eachLayer(l=>{if(l.feature.properties.zip===zip) map.flyToBounds(l.getBounds(),{padding:[60,60],maxZoom:13,duration:.8});});}
 }
@@ -288,7 +306,7 @@ function drawUnits(){
     l.on('mousemove',e=>{ if(!S.hover) return; const z=byZip[f.properties.zip]; if(!z) return; const p=e.containerPoint;
       tip.style.display='block'; tip.style.left=(p.x+16)+'px'; tip.style.top=(p.y+16)+'px';
       tip.innerHTML=`<b>${unitName(z)}</b> · ${z.city||''}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div><div class="r"><span>Food insecure</span><span>${fmt(z.fi)}</span></div><div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
-    l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
+    l.on('mouseover',()=>l.bringToFront()); l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
   setList();
 }
 async function setLevel(l){
@@ -311,7 +329,9 @@ async function setLevel(l){
   document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'Add a MAPTILER_KEY variable in Railway to unlock the light basemap and higher-quality tiles.';
   bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
   tip=document.getElementById('tip'); drawUnits();
-  const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]}); home();
+  const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]});
+  map.options.zoomSnap=0.25; setMode('fixed');
+  document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
   setCount();
   document.getElementById('full').onclick=()=>{const a=document.getElementById('app');a.classList.toggle('fullmap');document.getElementById('full').title=a.classList.contains('fullmap')?'Show side panel':'Hide side panel';setTimeout(()=>map.invalidateSize(),0);};
   document.getElementById('home').onclick=home;
