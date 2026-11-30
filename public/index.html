@@ -98,7 +98,11 @@
   </section>
 
 </main>
-<section id="map" class="sec-map"><iframe src="map.html?embed=1" title="Interactive food insecurity map"></iframe></section>
+<section id="map" class="sec-map">
+  <div class="map-intro"><p class="eyebrow">Interactive map</p><h2 class="sec">Explore food insecurity by neighborhood</h2>
+    <p class="lede">Switch between ZIP codes and census tracts, change the map layer, and click any area to see its numbers.</p></div>
+  <div class="map-frame reveal"><iframe src="map.html?embed=1" title="Interactive food insecurity map"></iframe></div>
+</section>
 <section id="methodology" class="sec-method">
 <div class="mwrap">
   <span class="badge">HLB METHODOLOGY</span>
@@ -237,5 +241,8 @@ header('insights');
   ].map(e=>`<div class="kcard lt" style="background:#fff"><div class="klab">${e[0]}</div><div class="kval" style="font-size:23px">${e[1]}</div><div class="knote">${e[2]}</div></div>`).join('');
 })();
 </script>
+<script>{const els=document.querySelectorAll('.reveal, main section, .sec-method .mblock');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!rm&&'IntersectionObserver' in window){els.forEach(e=>e.classList.add('reveal'));const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e));}}</script>
 </body>
 </html>

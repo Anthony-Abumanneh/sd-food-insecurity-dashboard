@@ -332,6 +332,7 @@ async function setLevel(l){
   tip=document.getElementById('tip'); drawUnits();
   const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]});
   map.options.zoomSnap=0.25; setMode('fixed');
+  new ResizeObserver(()=>{map.invalidateSize(); if(S.mode==='fixed') map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[10,10]});}).observe(document.getElementById('map'));
   document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
   setCount();
   document.getElementById('full').onclick=()=>{const a=document.getElementById('app');a.classList.toggle('fullmap');document.getElementById('full').title=a.classList.contains('fullmap')?'Show side panel':'Hide side panel';setTimeout(()=>map.invalidateSize(),0);};
