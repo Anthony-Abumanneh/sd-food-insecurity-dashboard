@@ -114,3 +114,6 @@ html{scroll-padding-top:var(--hdr-h,50px)}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
 .sec-method{background:#fff;padding:0}
 .inc{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:#64748b;line-height:1.5}.inc span{display:block}.inc .mini-l{margin-bottom:2px}
+/* scale reading sections up on laptop and desktop screens (map is sized separately) */
+@media (min-width:1000px){#insights,.map-intro,.sec-method{zoom:1.12}}
+@media (min-width:1600px){#insights,.map-intro,.sec-method{zoom:1.22}}

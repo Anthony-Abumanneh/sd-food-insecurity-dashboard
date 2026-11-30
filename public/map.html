@@ -148,6 +148,10 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
 path.z:hover{stroke:#0f172a;stroke-width:1.6px}
 .mode-fixed #map>g{filter:drop-shadow(0 3px 8px rgba(15,23,42,.18))}
 .leaflet-interactive:hover{stroke:#0f172a;stroke-width:1.6px}
+.city-lbl{background:none;border:0;box-shadow:none;padding:0;font:700 12.5px Inter,sans-serif;color:#1f2937;white-space:nowrap;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;pointer-events:none}
+.city-lbl::before{display:none}
+.city-lbl span{display:block;transform:translate(-50%,-50%);width:max-content}
 </style>
 </head>
 <body>
@@ -177,7 +181,7 @@ path.z:hover{stroke:#0f172a;stroke-width:1.6px}
         <p class="help" id="qhelp">Type a ZIP code or city to zoom to it and open its details.</p></div>
       <div class="tog" style="border-bottom:0;padding-bottom:6px">Show data on hover <button class="sw" id="hov" aria-label="Toggle hover"></button></div>
       <div class="blk" style="padding-top:0"><p class="lab">Basemap</p><select id="basemap"></select><p class="help" id="bmhelp"></p></div>
-      <div class="blk"><p class="lab">Layer opacity</p><input type="range" id="opac" min="0.3" max="1" step="0.05" value="0.78" style="width:100%"></div>
+      <div class="blk"><p class="lab">Layer opacity</p><input type="range" id="opac" min="0.3" max="1" step="0.05" value="0.85" style="width:100%"></div>
       <div class="blk"><p class="lab">County total</p><div id="ctot" class="det"></div></div>
     </div>
     <div id="p-det" style="display:none">
@@ -220,7 +224,7 @@ const META={
  diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
 };
 let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip',mode:'fixed'};
-let data,geo,byZip={},map,layer,base,opac=0.78,ZD,ZG,TD=null,TG=null,tip;
+let data,geo,byZip={},map,layer,base,opac=0.85,ZD,ZG,TD=null,TG=null,tip;
 const unitName=z=>S.level==='zip'?`ZIP ${z.zip}`:`Census tract ${z.name}`;
 function val(z,m=S.metric){
   if(!z.people) return null;
@@ -330,6 +334,13 @@ async function setLevel(l){
   document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'';
   bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
   tip=document.getElementById('tip'); drawUnits();
+  map.createPane('lbl'); map.getPane('lbl').style.zIndex=650; map.getPane('lbl').style.pointerEvents='none';
+  const cityLayer=L.layerGroup().addTo(map);
+  const byCity={}; ZG.features.forEach(f=>{const z=ZD.zips.find(q=>q.zip===f.properties.zip); if(!z||!z.city) return; const c=z.city.replace(/\s*\(.*\)/,''); (byCity[c]=byCity[c]||[]).push({f,z});});
+  const cities=Object.entries(byCity).map(([name,arr])=>{const best=arr.reduce((a,b)=>b.z.people>a.z.people?b:a); const c=L.geoJSON(best.f).getBounds().getCenter(); return {name,c,pop:arr.reduce((s,a)=>s+a.z.people,0)};}).sort((a,b)=>b.pop-a.pop);
+  const drawCities=()=>{cityLayer.clearLayers(); const zm=map.getZoom(), n=zm<9.5?12:zm<10.5?22:zm<11.5?40:999;
+    cities.slice(0,n).forEach(c=>L.marker(c.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'city-lbl',html:`<span>${c.name}</span>`,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(cityLayer));};
+  map.on('zoomend',drawCities); drawCities();
   const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]});
   map.options.zoomSnap=0.25; setMode('fixed');
   new ResizeObserver(()=>{map.invalidateSize(); if(S.mode==='fixed') map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[10,10]});}).observe(document.getElementById('map'));
@@ -350,5 +361,6 @@ async function setLevel(l){
   render();
 })();
 </script>
+<script>if(window.EMBED){const a=document.getElementById("app"); if(a) a.classList.add("collapsed");}</script>
 </body>
 </html>
