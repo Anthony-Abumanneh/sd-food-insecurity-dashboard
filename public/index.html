@@ -153,7 +153,7 @@ header('insights');
     ['Missed by the old poverty rule',fmt(T.hhAbove150),`Food-insecure households above 150% of the poverty line, the old method's cutoff (${pct(T.hhAbove150/T.fiHh)}).`],
     ['Severely short households',fmt(T.sevHh),`${pct(T.sevHh/T.fiHh)} of food-insecure households: basic costs exceed income by more than twice their food budget.`],
     ['Shortfall per food-insecure household','$'+fmt(T.short/T.fiHh),'Average monthly food-budget shortfall per food-insecure household.']
-  ].map(e=>`<div class="kcard lt" style="background:#fff"><div class="klab">${e[0]}</div><div class="kval" style="font-size:34px">${e[1]}</div><div class="knote">${e[2]}</div></div>`).join('');
+  ].map(e=>`<div class="kcard lt" style="background:#fff"><div class="klab">${e[0]}</div><div class="kval" style="font-size:28px">${e[1]}</div><div class="knote">${e[2]}</div></div>`).join('');
 })();
 </script>
 </body>
