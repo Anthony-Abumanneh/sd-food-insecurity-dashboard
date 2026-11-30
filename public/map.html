@@ -315,7 +315,7 @@ async function setLevel(l){
   S.level=l; data=l==='zip'?ZD:TD; geo=l==='zip'?ZG:TG; byZip={}; data.zips.forEach(z=>byZip[z.zip]=z); S.sel=null;
   document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   const sel=document.getElementById('metric');
-  ['sdhc','chis'].forEach(v=>{const o=sel.querySelector(`option[value=${v}]`); if(o) o.disabled=l==='tract';});
+  ['sdhc','chis'].forEach(v=>{const o=sel.querySelector(`option[value=${v}]`); if(o){o.disabled=l==='tract'; o.dataset.t=o.dataset.t||o.textContent; o.textContent=o.dataset.t+(l==='tract'?' (ZIP view only)':'');}});
   if(l==='tract'&&['sdhc','chis'].includes(S.metric)){S.metric='rate'; sel.value='rate';}
   document.getElementById('det').innerHTML='<p class="help">Click a '+(l==='zip'?'ZIP code':'census tract')+' on the map to see its numbers.</p>';
   drawUnits(); setCount(); render();

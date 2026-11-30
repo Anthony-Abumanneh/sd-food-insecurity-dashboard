@@ -94,11 +94,10 @@
   <section>
     <p class="eyebrow">Validation context</p>
     <h2 class="sec">External benchmarks used for validation</h2>
-    <p class="lede">These values compare HLB with the San Diego Hunger Coalition 2024 ZIP tables (102 matched ZIPs) and AskCHIS Neighborhood Edition survey estimates (93 San Diego ZIPs). HLB measures budget shortfall across all incomes, so its counts are expected to be higher than poverty-based measures.</p>
+    <p class="lede">These values compare HLB with the San Diego Hunger Coalition 2024 ZIP tables (102 matched ZIPs) and UCLA's California Health Interview Survey, AskCHIS Neighborhood Edition (93 San Diego ZIPs). HLB measures budget shortfall across all incomes, so its counts are expected to be higher than poverty-based measures.</p>
     <hr class="rule">
-    <div class="stats3">
+    <div class="stats3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <div class="stat"><div class="klab">Food-insecure people vs SDHC</div><div class="kval">r = 0.95</div><div class="knote">HLB food-insecure people vs SDHC nutrition-insecure people, 102 ZIPs (ρ = 0.97)</div></div>
-      <div class="stat"><div class="klab">Rate vs SDHC rate</div><div class="kval">r = 0.75</div><div class="knote">Share of residents food insecure, 91 ZIP codes with 1,000+ residents</div></div>
       <div class="stat"><div class="klab">Adult rate vs AskCHIS NE</div><div class="kval">r = 0.75</div><div class="knote">HLB vs AskCHIS NE low-income food insecurity, 93 San Diego ZIPs, 2023–24 (ρ = 0.84). SDHC vs AskCHIS: r = 0.70</div></div>
     </div>
   </section>
@@ -109,7 +108,7 @@
 <div class="mwrap">
   <span class="badge">HLB METHODOLOGY</span>
   <h1 class="mt">Household Living Budget<br>methodology</h1>
-  <p class="lede" style="font-size:13.5px;max-width:820px">This page documents how 2026 food insecurity is estimated with the Household Living Budget (HLB) method. The dashboard is a decision-support tool for exploring food insecurity across San Diego County. It combines Census Bureau household survey data, local cost-of-living estimates and a tract-to-ZIP crosswalk, and it is validated against the San Diego Hunger Coalition and survey estimates.</p>
+  <p class="lede" style="font-size:13.5px;max-width:820px">This page documents how 2026 food insecurity is estimated with the Household Living Budget (HLB) method. The dashboard is a decision-support tool for exploring food insecurity across San Diego County. It combines Census Bureau household survey data, local cost-of-living estimates and a tract-to-ZIP crosswalk, and it is validated against the San Diego Hunger Coalition and UCLA's California Health Interview Survey (AskCHIS Neighborhood Edition).</p>
   <hr class="rule" style="margin:44px 0 0">
 
   <div class="mblock">
@@ -162,7 +161,6 @@
   <div class="mblock">
     <h3>Current validation summary</h3>
     <div class="mrow"><div class="k">Strong matches</div><div class="v">HLB food-insecure people track SDHC nutrition-insecure people closely across ZIP codes (r = 0.95, ρ = 0.97). Both identify the same high-need areas.</div></div>
-    <div class="mrow"><div class="k">Strong rate match</div><div class="v">Food insecurity rates also line up strongly with SDHC, even with population size removed (r = 0.75 across 91 ZIP codes with 1,000+ residents). A correlation above 0.70 is generally considered strong. HLB rates run higher because HLB also counts households above the poverty line who can't cover food.</div></div>
     <div class="mrow"><div class="k">Level check</div><div class="v">HLB counts 1.46M people (44.4% of households) as food insecure, about 1.8× SDHC's ~823K and about 3.4× Feeding America's ~430K. In San Diego's high-cost setting, every household below 200% of poverty has a budget shortfall; survey measures of reported experiences find a lower share (47.2% of California adults below 200% of poverty in the 2024 California Health Interview Survey). The count is robust to housing assumptions: lowering every household's housing cost by 40% still leaves 1.16M people.</div></div>
     <div class="mrow"><div class="k">AskCHIS NE check</div><div class="v">Across 93 San Diego ZIPs, the HLB adult food insecurity rate tracks AskCHIS NE (r = 0.75, ρ = 0.84) slightly better than SDHC does (r = 0.70, ρ = 0.73). For adults below 200% of poverty, HLB counts about 420K food-insecure adults where AskCHIS NE estimates about 260K (about 1.6×). HLB also counts about 635K food-insecure adults above 200% of poverty, a group CHIS does not yet ask about.</div></div>
     <div class="mrow"><div class="k">Main conclusion</div><div class="v">HLB shows <b>directional alignment</b> with both SDHC and AskCHIS NE on where food insecurity is concentrated. Its totals are higher because it measures whether each household's budget covers a full food budget at every income level, rather than counting only households below a poverty line or reported experiences. Validation of the above-poverty group will continue as new survey data become available.</div></div>
@@ -208,6 +206,12 @@ header('insights');
   d3.select('#minimap').append('g').attr('transform','translate(10,10)').selectAll('path').data(geo.features).join('path')
     .attr('d',path).attr('fill',d=>topset.has(d.properties.zip)?'#e2b366':'#f1f3f4').attr('stroke',d=>topset.has(d.properties.zip)?'#1f2937':'#c9d1d6').attr('stroke-width',d=>topset.has(d.properties.zip)?1.4:.5)
     .append('title').text(d=>'ZIP '+d.properties.zip);
+  const rk=big.slice(0,5).map(z=>z.zip), mg=d3.select('#minimap').append('g').attr('transform','translate(10,10)');
+  const nodes=geo.features.filter(f=>rk.includes(f.properties.zip)).map(f=>{const [x,y]=path.centroid(f);return {n:rk.indexOf(f.properties.zip)+1,cx:x,cy:y,x,y};});
+  const sim=d3.forceSimulation(nodes).force('x',d3.forceX(d=>d.cx).strength(.25)).force('y',d3.forceY(d=>d.cy).strength(.25)).force('c',d3.forceCollide(17)).stop(); for(let i=0;i<220;i++) sim.tick();
+  nodes.forEach(d=>{ if(Math.hypot(d.x-d.cx,d.y-d.cy)>5){ mg.append('line').attr('x1',d.cx).attr('y1',d.cy).attr('x2',d.x).attr('y2',d.y).attr('stroke','#1f2937').attr('stroke-width',1.2); mg.append('circle').attr('cx',d.cx).attr('cy',d.cy).attr('r',2.5).attr('fill','#1f2937'); }
+    const g=mg.append('g').attr('transform',`translate(${d.x},${d.y})`); g.append('circle').attr('r',13).attr('fill','#1f2937').attr('stroke','#fff').attr('stroke-width',2);
+    g.append('text').attr('text-anchor','middle').attr('dy','0.36em').attr('fill','#fff').attr('font-size',15).attr('font-weight',700).text(d.n);});
   const bins=[['0–20%',0,.2],['20–40%',.2,.4],['40–60%',.4,.6],['60–80%',.6,.8],['80–100%',.8,1.01]];
   const counts=bins.map(b=>Z.filter(z=>z.people>0&&z.fi/z.people>=b[1]&&z.fi/z.people<b[2]).length);
   const svg=d3.select('#dist'),W=560,H=420,m={l:60,r:16,t:16,b:64};
@@ -219,12 +223,15 @@ header('insights');
   svg.append('text').attr('x',(W+m.l)/2).attr('y',H-14).attr('text-anchor','middle').attr('font-weight',700).attr('fill','#475569').attr('font-size',14).text('Share of residents food insecure');
   svg.append('text').attr('transform',`translate(16,${(H-m.b)/2}) rotate(-90)`).attr('text-anchor','middle').attr('font-weight',700).attr('fill','#475569').attr('font-size',14).text('Number of ZIP codes');
   const B=data.bands, grp=(names)=>{const rows=B.filter(b=>names.includes(b.band)),h=sum(rows.map(r=>r.households));return {h,fi:sum(rows.map(r=>r.fi_rate*r.households))/h,sev:sum(rows.map(r=>r.severe_rate*r.households))/h};};
+  const FPL=[15060,20440,25820,31200], kf=v=>'$'+(v/1000).toFixed(1).replace(/\.0$/,'')+'K';
+  const rng=(lo,hi)=>FPL.map((b,i)=>`<span>${i+1} ${i?'people':'person'}: ${lo==null?'under '+kf(b*hi):hi==null?'over '+kf(b*lo):kf(b*lo)+'–'+kf(b*hi)}</span>`).join('');
+  const RG=[rng(null,2),rng(2,3),rng(3,4),rng(4,null)];
   const G=[['Below 200% of poverty',['Below 100%','100–150%','150–200%'],'Every household in this group falls short of the food budget.'],
            ['200–300% of poverty',['200–300%'],'Nearly all are short, about half severely. These working households are mostly above benefit cutoffs.'],
            ['300–400% of poverty',['300–400%'],'Most are short but few severely. High housing and childcare costs leave little room for food.'],
            ['400% of poverty and above',['400–500%','500%+'],'Few households are short. Incomes at this level generally cover necessities and a full food budget.']];
   document.getElementById('incomes').innerHTML=G.map(g=>{const s=grp(g[1]);return `<div class="reg"><div class="top"><div class="r1"><b>${g[0]}</b><span class="sc">${pct(s.fi)}</span></div><div class="s2">Households in group: ${fmt(s.h)}</div></div>
-    <div class="bot"><div class="mini-l">Severely short</div><div class="w">${pct(s.sev)}</div><div class="wv">of households in this group</div><p>${g[2]}</p></div></div>`;}).join('');
+    <div class="bot"><div class="mini-l">Severely short</div><div class="w">${pct(s.sev)}</div><div class="wv">of households in this group</div><p>${g[2]}</p><div class="inc"><div class="mini-l">Yearly household income</div>${RG[G.indexOf(g)]}</div></div></div>`;}).join('');
   const H2=data.fcr_hist, mx=Math.max(...H2.map(h=>h.people));
   const fb=[['Can\'t afford food',T.fi],['Severely short',T.severe]], fmx=T.fi;
   document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget.</div>`;
