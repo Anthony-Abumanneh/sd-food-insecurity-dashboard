@@ -324,6 +324,7 @@ async function setLevel(l){
   ZD=await loadData(); ZG=await (await fetch('sd_zips.json')).json(); data=ZD; geo=ZG;
   data.zips.forEach(z=>byZip[z.zip]=z);
   map=L.map('map',{zoomControl:false,scrollWheelZoom:!window.EMBED}).setView([33.0,-116.8],9);
+  if(CFG.maptilerKey){try{const r=await fetch(`https://api.maptiler.com/maps/dataviz/tiles.json?key=${CFG.maptilerKey}`); if(!r.ok) CFG.maptilerKey='';}catch(e){CFG.maptilerKey='';}}
   const bs=document.getElementById('basemap'), opts=basemapOptions();
   bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'';
