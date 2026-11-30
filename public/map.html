@@ -158,13 +158,9 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
           <option value="fi"># of people who can't afford food</option>
           <option value="sevrate">% of residents severely short</option>
           <option value="above">% the old method would have missed</option>
-          <option value="meals"># of meals short per month</option>
           <option value="sdhc">San Diego Hunger Coalition estimate</option>
           <option value="chis">UCLA survey estimate (AskCHIS NE)</option>
         </select><p class="help" id="mhelp"></p></div>
-      <div class="blk"><p class="lab">Cost per meal</p>
-        <div class="seg" id="price" style="grid-template-columns:1fr 1fr"><button data-p="3.84" class="on">$3.84<br><small>Feeding America (default)</small></button><button data-p="3.22">$3.22<br><small>USDA-derived</small></button></div>
-        <p class="help">Changes only the "meals short" figures. Who counts as food insecure does not depend on meal cost.</p></div>
       <div class="blk"><p class="lab">Search ZIP code</p>
         <div class="srch"><input type="text" id="q" list="ziplist" placeholder="Search ZIP or city"><button id="go">Search</button></div><datalist id="ziplist"></datalist>
         <p class="help">Type a ZIP code or city to zoom to it and open its details.</p></div>
@@ -234,7 +230,7 @@ function render(){
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
   document.getElementById('mhelp').textContent=S.metric==='sdhc'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
-  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr><tr><td>Shortfall / month</td><td>$${fmtM(T.short,1)}</td></tr><tr><td>Meals short ($${S.price.toFixed(2)})</td><td>${fmtM(T.short/S.price,1)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
+  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
   if(S.sel) details(S.sel);
 }
 function details(zip){
@@ -250,8 +246,6 @@ function details(zip){
     <tr><td>People who can't afford food</td><td>${fmt(z.fi)}</td></tr>
     <tr><td>People severely short</td><td>${fmt(z.severe)}</td></tr>
     <tr><td>People above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
-    <tr><td>Food shortfall / month</td><td>$${fmt(z.short)}</td></tr>
-    <tr><td>Meals short / month ($${S.price.toFixed(2)})</td><td>${fmt(z.short/S.price)}</td></tr>
    </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
 }
 function tab(id){
