@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.EMBED=new URLSearchParams(location.search).has("embed");if(EMBED)document.documentElement.classList.add("embed");</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>San Diego Food Insecurity Dashboard — Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -117,22 +118,27 @@ input[type=range]{height:14px}
 .sw:after{border-radius:50%;transition:left .15s,right .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .legend{width:184px;padding:8px 10px}
 .legend b{font-size:11px}.legend .s{font-size:9.5px;margin:2px 0 6px;line-height:1.3}.legend .ramp{height:6px}.legend .tk{font-size:9px;margin-top:3px}
-/* match Youth Opportunity map sizing */
-.app{grid-template-columns:48px 300px 1fr}
-.app.collapsed{grid-template-columns:48px 0 1fr}
-.rail button{font-size:9.5px}
-.side .hd{padding:13px 15px 10px}
-.side .hd h2{font-size:16.5px}
-.side .hd p{font-size:12.5px}
-.blk{padding:11px 15px 4px}
-.lab{font-size:10px}
-select,input[type=text]{font-size:12.5px;padding:8px 8px}
-.seg button{font-size:11.5px;padding:6px 3px}
-.help{font-size:12px}
-.tog{padding:9px 15px 10px;font-size:12.5px}
-.legend{width:215px;padding:12px 14px}
-.legend b{font-size:13px}.legend .s{font-size:11px;margin:3px 0 8px}.legend .ramp{height:8px}.legend .tk{font-size:9.5px}
+/* compact side panel */
+.app{grid-template-columns:44px 250px 1fr}
+.app.collapsed{grid-template-columns:44px 0 1fr}
+.rail button{font-size:9px;padding:9px 2px}
+.rail svg{width:15px;height:15px}
+.side .hd{padding:10px 12px 8px}
+.side .hd h2{font-size:14px}
+.side .hd p{font-size:11px}
+.blk{padding:8px 12px 3px}
+.lab{font-size:9px}
+select,input[type=text]{font-size:11px;padding:5px 6px}
+.seg button{font-size:10.5px;padding:4px 3px}
+.seg button small{font-size:9px}
+.srch button{font-size:11px}
+.help{font-size:10px}
+.tog{padding:7px 12px 8px;font-size:11.5px}
+.det .big{font-size:19px}.det table{font-size:11px}.det .note{font-size:10px}
+.legend{width:200px;padding:10px 12px}
+.legend b{font-size:12px}.legend .s{font-size:10px;margin:2px 0 7px}.legend .ramp{height:7px}.legend .tk{font-size:9px}
 .ctl{gap:6px}.ctl button{width:32px;height:32px;font-size:16px}.ctl button svg{width:15px;height:15px}
+.embed #hdr{display:none}
 </style>
 </head>
 <body>
@@ -279,7 +285,7 @@ function setBase(id){
   data=await loadData(); geo=await (await fetch('sd_zips.json')).json();
   data.zips.forEach(z=>byZip[z.zip]=z);
   document.getElementById('ziplist').innerHTML=data.zips.map(z=>`<option value="${z.zip} — ${z.city}">`).join('');
-  map=L.map('map',{zoomControl:false}).setView([33.0,-116.8],9);
+  map=L.map('map',{zoomControl:false,scrollWheelZoom:!window.EMBED}).setView([33.0,-116.8],9);
   const bs=document.getElementById('basemap'), opts=basemapOptions();
   bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'Add a MAPTILER_KEY variable in Railway to unlock the light basemap and higher-quality tiles.';

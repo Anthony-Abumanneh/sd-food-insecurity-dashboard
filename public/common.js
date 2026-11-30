@@ -3,10 +3,25 @@ const LOGO = '<img class=\"dsa-mark\" src=\"dsa_initials.png\" alt=\"Data Scienc
 const COST_PER_MEAL = 3.84;
 
 function header(active){
-  const links=[['index.html','Insights','insights'],['map.html','Map','map'],['methodology.html','HLB Methodology','method']];
+  const one=!!document.getElementById('insights');
+  const links=[['insights','Insights'],['map','Map'],['methodology','HLB Methodology']];
   document.getElementById('hdr').innerHTML =
-    `<header class="site-hdr"><a class="brand" href="index.html">${LOGO}<span class="brand-div"></span><div><b>San Diego Food Insecurity Dashboard</b><img class="dsa-word" src="dsa_wordmark.svg" alt=""></div></a>
-     <nav class="nav">${links.map(l=>`<a href="${l[0]}" class="${l[2]===active?'active':''}">${l[1]}</a>`).join('')}</nav></header>`;
+    `<header class="site-hdr"><a class="brand" href="${one?'#insights':'index.html'}">${LOGO}<span class="brand-div"></span><div><b>San Diego Food Insecurity Dashboard</b><img class="dsa-word" src="dsa_wordmark.svg" alt=""></div></a>
+     <nav class="nav">${links.map(l=>`<a href="${one?'':'index.html'}#${l[0]}" data-sec="${l[0]}" class="${l[0]===active?'active':''}">${l[1]}</a>`).join('')}</nav></header>`;
+  if(one) scrollSpy();
+}
+function scrollSpy(){
+  const ids=['insights','map','methodology'], hdr=document.getElementById('hdr');
+  const setH=()=>document.documentElement.style.setProperty('--hdr-h',hdr.offsetHeight+'px');
+  setH(); window.addEventListener('resize',setH);
+  const upd=()=>{
+    const y=hdr.offsetHeight+Math.min(160,innerHeight*.35); let cur=ids[0];
+    for(const id of ids){const el=document.getElementById(id); if(el&&el.getBoundingClientRect().top<=y) cur=id;}
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) cur=ids[ids.length-1];
+    document.querySelectorAll('.nav a[data-sec]').forEach(a=>a.classList.toggle('active',a.dataset.sec===cur));
+  };
+  window.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); upd();
+  if(location.hash){const el=document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView(),60);}
 }
 async function loadData(){ return (await fetch('data.json')).json(); }
 const fmt = (n,d=0)=> n==null||isNaN(n) ? '—' : Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});

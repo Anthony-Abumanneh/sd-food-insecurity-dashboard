@@ -3,7 +3,7 @@
 Household Living Budget (HLB) food insecurity for San Diego County ZIP codes, 2026.
 Data Science Alliance (DSA).
 
-Pages: Insights (`index.html`), Map (`map.html`), HLB Methodology.
+One scrolling page (`index.html`) with Insights, Map (embedded `map.html`) and HLB Methodology sections; the header highlights the section in view.
 
 ## Run locally
 ```bash
