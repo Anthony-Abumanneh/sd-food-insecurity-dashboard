@@ -40,3 +40,13 @@ To refresh the numbers, rerun the script and replace `public/data.json`.
 
 ## Libraries
 Leaflet 1.9.4 and D3 7.9.0 are bundled in `public/vendor/` (no CDN needed).
+
+## Free hosting on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the `public/` folder to GitHub Pages on every push to `main`.
+
+1. GitHub Pages on a private repo needs GitHub Pro (free for students through the GitHub Student Developer Pack). Otherwise make the repo public.
+2. In the repo, go to Settings → Pages and set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow from the Actions tab). The site appears at `https://anthony-abumanneh.github.io/sd-food-insecurity-dashboard/`.
+
+On Pages the map uses OpenStreetMap streets. The MapTiler basemap and the password protection need the Express server (Railway or similar).
