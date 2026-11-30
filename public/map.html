@@ -152,6 +152,8 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
   <aside class="side" id="side">
     <div id="p-ctl">
       <div class="hd"><div><h2>Data Controls</h2><p>Explore 2026 food insecurity across San Diego County.</p></div><button class="x" data-close>×</button></div>
+      <div class="blk"><p class="lab">View by</p>
+        <div class="seg" id="lvl" style="grid-template-columns:1fr 1fr"><button data-l="zip" class="on">ZIP codes</button><button data-l="tract">Census tracts</button></div></div>
       <div class="blk"><p class="lab">Map layer</p>
         <select id="metric">
           <option value="rate">% of residents who can't afford food</option>
@@ -161,16 +163,16 @@ select,input[type=text]{font-size:11px;padding:5px 6px}
           <option value="sdhc">San Diego Hunger Coalition estimate</option>
           <option value="chis">UCLA survey estimate (AskCHIS NE)</option>
         </select><p class="help" id="mhelp"></p></div>
-      <div class="blk"><p class="lab">Search ZIP code</p>
+      <div class="blk"><p class="lab" id="qlab">Search ZIP code</p>
         <div class="srch"><input type="text" id="q" list="ziplist" placeholder="Search ZIP or city"><button id="go">Search</button></div><datalist id="ziplist"></datalist>
-        <p class="help">Type a ZIP code or city to zoom to it and open its details.</p></div>
+        <p class="help" id="qhelp">Type a ZIP code or city to zoom to it and open its details.</p></div>
       <div class="tog" style="border-bottom:0;padding-bottom:6px">Show data on hover <button class="sw" id="hov" aria-label="Toggle hover"></button></div>
       <div class="blk" style="padding-top:0"><p class="lab">Basemap</p><select id="basemap"></select><p class="help" id="bmhelp"></p></div>
       <div class="blk"><p class="lab">Layer opacity</p><input type="range" id="opac" min="0.3" max="1" step="0.05" value="0.78" style="width:100%"></div>
       <div class="blk"><p class="lab">County total</p><div id="ctot" class="det"></div></div>
     </div>
     <div id="p-det" style="display:none">
-      <div class="hd"><div><h2>Location Details</h2><p>Click a ZIP code on the map to see its numbers.</p></div><button class="x" data-close>×</button></div>
+      <div class="hd"><div><h2>Location Details</h2><p>Click an area on the map to see its numbers.</p></div><button class="x" data-close>×</button></div>
       <div class="blk det" id="det"><p class="help">No ZIP code selected yet.</p></div>
     </div>
     <div id="p-faq" style="display:none">
@@ -207,8 +209,9 @@ const META={
  chisdiff:{t:'HLB minus AskCHIS NE',u:'percentage points, adults; HLB counts all incomes, CHIS only below 200% FPL',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true},
  diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
 };
-let S={metric:'rate',price:3.84,hover:true,sel:null};
-let data,geo,byZip={},map,layer,base,opac=0.78;
+let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip'};
+let data,geo,byZip={},map,layer,base,opac=0.78,ZD,ZG,TD=null,TG=null,tip;
+const unitName=z=>S.level==='zip'?`ZIP ${z.zip}`:`Census tract ${z.name}`;
 function val(z,m=S.metric){
   if(!z.people) return null;
   switch(m){case'rate':return z.fi/z.people;case'fi':return z.fi;case'sevrate':return z.severe/z.people;case'above':return z.fi?aboveFpl150(z)/z.fi:null;
@@ -223,20 +226,20 @@ function scale(){
 function render(){
   const M=META[S.metric], sc=scale();
   layer.setStyle(f=>{const z=byZip[f.properties.zip]; const v=z?val(z):null; const sel=f.properties.zip===S.sel;
-    return {fillColor:v==null||!isFinite(v)?'#d1d5db':sc.s(v),fillOpacity:opac,color:sel?'#0f172a':'#ffffff',weight:sel?3:0.8,opacity:1};});
+    return {fillColor:v==null||!isFinite(v)?'#d1d5db':sc.s(v),fillOpacity:opac,color:sel?'#0f172a':'#ffffff',weight:sel?3:(S.level==='zip'?0.8:0.4),opacity:1};});
   layer.eachLayer(l=>{if(l.feature.properties.zip===S.sel) l.bringToFront();});
   document.getElementById('lg-t').textContent=M.t; document.getElementById('lg-s').textContent=M.u+(S.metric==='meals'?` ($${S.price.toFixed(2)})`:'')+(['sdhc','chis'].includes(S.metric)?'':', 2026');
   document.getElementById('lg-r').style.background=`linear-gradient(90deg,${M.ramp.join(',')})`;
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
-  document.getElementById('mhelp').textContent=S.metric==='sdhc'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
+  document.getElementById('mhelp').textContent=S.level==='tract'?'2026 HLB estimates by census tract.':S.metric==='sdhc'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
-  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr></table><p class="note">All 107 ZIP codes.</p>`;
+  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr></table><p class="note">${S.level==='zip'?'All 107 ZIP codes.':data.zips.length+' census tracts.'}</p>`;
   if(S.sel) details(S.sel);
 }
 function details(zip){
   const z=byZip[zip]; if(!z) return;
   const parts=[['Below 150%',z.fi_lt150],['150–200%',z.fi_150_200],['200–300%',z.fi_200_300],['300–400%',z.fi_300_400],['400%+',z.fi_400p]], mx=Math.max(...parts.map(p=>p[1]))||1;
-  document.getElementById('det').innerHTML=`<p class="lab" style="margin-bottom:4px">ZIP ${z.zip}</p><div style="font-size:20px;font-weight:800">${z.city||'—'}</div>
+  document.getElementById('det').innerHTML=`<p class="lab" style="margin-bottom:4px">${unitName(z)}</p><div style="font-size:20px;font-weight:800">${z.city||'—'}</div>
    <div class="mini-l" style="margin-top:16px">Food insecurity rate</div><div class="big">${pct(z.fi/z.people,1)}</div>
    <div class="note">${fmt(z.fi)} of ${fmt(z.people)} residents</div>
    <div class="mini-l" style="margin:18px 0 6px">Food-insecure people by income (% of poverty line)</div>
@@ -246,7 +249,7 @@ function details(zip){
     <tr><td>People who can't afford food</td><td>${fmt(z.fi)}</td></tr>
     <tr><td>People severely short</td><td>${fmt(z.severe)}</td></tr>
     <tr><td>People above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
-   </table><p class="note" style="margin-top:12px">Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.</p>`;
+   </table><p class="note" style="margin-top:12px">${S.level==='zip'?'Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.':'Census tract estimates from weighted Census survey households.'}</p>`;
 }
 function tab(id){
   document.getElementById('app').classList.remove('collapsed','fullmap');
@@ -275,23 +278,41 @@ function setBase(id){
   const opt=basemapOptions().find(o=>o[0]===id); if(base){map.removeLayer(base);base=null;}
   if(opt&&opt[2]){base=L.tileLayer(opt[2],{attribution:opt[3],maxZoom:19,...opt[4]}).addTo(map);base.bringToBack();}
 }
+function setCount(){document.getElementById('count').textContent=S.level==='zip'?`${data.zips.length} ZIP codes loaded · ${geo.features.length} mapped`:`${data.zips.length} census tracts`;}
+function setList(){document.getElementById('ziplist').innerHTML=data.zips.map(z=>`<option value="${S.level==='zip'?z.zip:'Tract '+z.name} — ${z.city||''}">`).join('');
+  document.getElementById('q').placeholder=S.level==='zip'?'Search ZIP or city':'Search tract number or city';
+  document.getElementById('qlab').textContent=S.level==='zip'?'Search ZIP code':'Search census tract'; document.getElementById('qhelp').textContent=S.level==='zip'?'Type a ZIP code or city to zoom to it and open its details.':'Type a tract number (for example 33.04) or a city to zoom to it.';}
+function drawUnits(){
+  if(layer) map.removeLayer(layer);
+  layer=L.geoJSON(geo,{onEachFeature:(f,l)=>{
+    l.on('mousemove',e=>{ if(!S.hover) return; const z=byZip[f.properties.zip]; if(!z) return; const p=e.containerPoint;
+      tip.style.display='block'; tip.style.left=(p.x+16)+'px'; tip.style.top=(p.y+16)+'px';
+      tip.innerHTML=`<b>${unitName(z)}</b> · ${z.city||''}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div><div class="r"><span>Food insecure</span><span>${fmt(z.fi)}</span></div><div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
+    l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
+  setList();
+}
+async function setLevel(l){
+  if(l===S.level) return;
+  if(l==='tract'&&!TD){TD=await (await fetch('tracts.json')).json(); TG=await (await fetch('sd_tracts.json')).json();}
+  S.level=l; data=l==='zip'?ZD:TD; geo=l==='zip'?ZG:TG; byZip={}; data.zips.forEach(z=>byZip[z.zip]=z); S.sel=null;
+  document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  const sel=document.getElementById('metric');
+  ['sdhc','chis'].forEach(v=>{const o=sel.querySelector(`option[value=${v}]`); if(o) o.disabled=l==='tract';});
+  if(l==='tract'&&['sdhc','chis'].includes(S.metric)){S.metric='rate'; sel.value='rate';}
+  document.getElementById('det').innerHTML='<p class="help">Click a '+(l==='zip'?'ZIP code':'census tract')+' on the map to see its numbers.</p>';
+  drawUnits(); setCount(); render();
+}
 (async()=>{
-  data=await loadData(); geo=await (await fetch('sd_zips.json')).json();
+  ZD=await loadData(); ZG=await (await fetch('sd_zips.json')).json(); data=ZD; geo=ZG;
   data.zips.forEach(z=>byZip[z.zip]=z);
-  document.getElementById('ziplist').innerHTML=data.zips.map(z=>`<option value="${z.zip} — ${z.city}">`).join('');
   map=L.map('map',{zoomControl:false,scrollWheelZoom:!window.EMBED}).setView([33.0,-116.8],9);
   const bs=document.getElementById('basemap'), opts=basemapOptions();
   bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'Add a MAPTILER_KEY variable in Railway to unlock the light basemap and higher-quality tiles.';
   bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
-  const tip=document.getElementById('tip');
-  layer=L.geoJSON(geo,{onEachFeature:(f,l)=>{
-    l.on('mousemove',e=>{ if(!S.hover) return; const z=byZip[f.properties.zip]; if(!z) return; const p=e.containerPoint;
-      tip.style.display='block'; tip.style.left=(p.x+16)+'px'; tip.style.top=(p.y+16)+'px';
-      tip.innerHTML=`<b>ZIP ${z.zip}</b> · ${z.city}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div><div class="r"><span>Food insecure</span><span>${fmt(z.fi)}</span></div><div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
-    l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
-  const home=()=>map.fitBounds(layer.getBounds(),{padding:[30,30]}); home();
-  document.getElementById('count').textContent=`${data.zips.length} ZIP codes loaded · ${geo.features.length} mapped`;
+  tip=document.getElementById('tip'); drawUnits();
+  const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]}); home();
+  setCount();
   document.getElementById('full').onclick=()=>{const a=document.getElementById('app');a.classList.toggle('fullmap');document.getElementById('full').title=a.classList.contains('fullmap')?'Show side panel':'Hide side panel';setTimeout(()=>map.invalidateSize(),0);};
   document.getElementById('home').onclick=home;
   document.getElementById('zin').onclick=()=>map.zoomIn(); document.getElementById('zout').onclick=()=>map.zoomOut();
@@ -299,7 +320,8 @@ function setBase(id){
   document.querySelectorAll('#price button').forEach(b=>b.onclick=()=>{S.price=+b.dataset.p;document.querySelectorAll('#price button').forEach(x=>x.classList.toggle('on',x===b));render();});
   document.getElementById('metric').onchange=e=>{S.metric=e.target.value;render();};
   document.getElementById('hov').onclick=e=>{S.hover=!S.hover;e.currentTarget.classList.toggle('off',!S.hover);tip.style.display='none';};
-  const go=()=>{const q=document.getElementById('q').value.trim().toLowerCase(); if(!q) return; const z=data.zips.find(z=>q.startsWith(z.zip))||data.zips.find(z=>(z.city||'').toLowerCase().includes(q)); if(z) select(z.zip,true);};
+  const go=()=>{const q=document.getElementById('q').value.trim().toLowerCase().replace(/^(zip|census tract|tract)\s*/,''); if(!q) return; const z=data.zips.find(z=>q.startsWith(z.zip))||data.zips.find(z=>z.name&&(z.name===q||q.startsWith(z.name+' ')))||data.zips.find(z=>(z.city||'').toLowerCase().includes(q)); if(z) select(z.zip,true);};
+  document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
   document.getElementById('go').onclick=go; document.getElementById('q').onkeydown=e=>{if(e.key==='Enter')go();};
   document.getElementById('t-ctl').onclick=()=>tab('ctl'); document.getElementById('t-det').onclick=()=>tab('det'); document.getElementById('t-faq').onclick=()=>tab('faq');
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{document.getElementById('app').classList.add('collapsed');setTimeout(()=>map.invalidateSize(),0);});
