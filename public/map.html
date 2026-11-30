@@ -326,7 +326,7 @@ async function setLevel(l){
   map=L.map('map',{zoomControl:false,scrollWheelZoom:!window.EMBED}).setView([33.0,-116.8],9);
   const bs=document.getElementById('basemap'), opts=basemapOptions();
   bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
-  document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'Add a MAPTILER_KEY variable in Railway to unlock the light basemap and higher-quality tiles.';
+  document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'';
   bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
   tip=document.getElementById('tip'); drawUnits();
   const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]});

@@ -78,15 +78,10 @@
     <h2 class="sec">What are the biggest takeaways?</h2>
     <p class="lede">The dashboard is most useful when it shows how deep the shortfall is and who a poverty-line rule leaves out. These summary statistics explain why a household-budget view is needed.</p>
     <hr class="rule">
-    <div class="two" style="margin-top:0">
-      <div class="card">
-        <div class="card-hd"><h4>Who can't afford food</h4><span class="chip">Residents</span></div>
-        <p class="d">Residents in households that cannot afford their full food budget after necessities, and the part of them who are severely short.</p>
-        <div id="fcrbars"></div>
-      </div>
+    <div style="margin-top:0">
       <div class="card">
         <div class="card-hd"><h4>Core evidence for action</h4><span class="chip">Households</span></div>
-        <div class="kgrid" style="margin-top:14px" id="evidence"></div>
+        <div class="kgrid" style="margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))" id="evidence"></div>
       </div>
     </div>
   </section>
@@ -234,7 +229,7 @@ header('insights');
     <div class="bot"><div class="mini-l">Severely short</div><div class="w">${pct(s.sev)}</div><div class="wv">of households in this group</div><p>${g[2]}</p><div class="inc"><div class="mini-l">Yearly household income</div>${RG[G.indexOf(g)]}</div></div></div>`;}).join('');
   const H2=data.fcr_hist, mx=Math.max(...H2.map(h=>h.people));
   const fb=[['Can\'t afford food',T.fi],['Severely short',T.severe]], fmx=T.fi;
-  document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget.</div>`;
+  if(document.getElementById('fcrbars')) document.getElementById('fcrbars').innerHTML=fb.map(r=>`<div class="hbar" style="grid-template-columns:260px 1fr 90px"><div class="n">${r[0]}</div><div class="tr"><div class="fl" style="width:${r[1]/fmx*100}%"></div></div><div class="v">${fmtM(r[1],2)}</div></div>`).join('')+`<div class="src">Severely short: basic costs exceed income by more than twice the food budget.</div>`;
   document.getElementById('evidence').innerHTML=[
     ['Food-insecure households',fmt(T.fiHh),`${pct(T.fiHh/T.hh,1)} of all households cannot afford their full food budget.`],
     ['Missed by the old poverty rule',fmt(T.hhAbove150),`Food-insecure households above 150% of the poverty line, the old method's cutoff (${pct(T.hhAbove150/T.fiHh)}).`],
