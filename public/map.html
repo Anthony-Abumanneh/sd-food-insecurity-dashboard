@@ -223,7 +223,7 @@ const META={
  chisdiff:{t:'HLB minus AskCHIS NE',u:'percentage points, adults; HLB counts all incomes, CHIS only below 200% FPL',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true},
  diff:{t:'HLB rate minus SDHC rate',u:'percentage points; orange = HLB higher than SDHC',ramp:DIV,f:v=>(v>0?'+':'')+(v*100).toFixed(0)+' pts',sym:true}
 };
-let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip',mode:'fixed'};
+let S={metric:'rate',price:3.84,hover:true,sel:null,level:'zip',mode:'fixed',cityLabels:true};
 let data,geo,byZip={},map,layer,base,opac=0.85,ZD,ZG,TD=null,TG=null,tip;
 const unitName=z=>S.level==='zip'?`ZIP ${z.zip}`:`Census tract ${z.name}`;
 function val(z,m=S.metric){
@@ -297,6 +297,7 @@ function basemapOptions(){
   return o;
 }
 function setBase(id){
+  S.cityLabels=!['streets'].includes(id) && !(id==='satellite'&&CFG.maptilerKey); if(window.drawCities) window.drawCities();
   const opt=basemapOptions().find(o=>o[0]===id); if(base){map.removeLayer(base);base=null;}
   if(opt&&opt[2]){base=L.tileLayer(opt[2],{attribution:opt[3],maxZoom:19,...opt[4]}).addTo(map);base.bringToBack();}
 }
@@ -338,9 +339,12 @@ async function setLevel(l){
   const cityLayer=L.layerGroup().addTo(map);
   const byCity={}; ZG.features.forEach(f=>{const z=ZD.zips.find(q=>q.zip===f.properties.zip); if(!z||!z.city) return; const c=z.city.replace(/\s*\(.*\)/,''); (byCity[c]=byCity[c]||[]).push({f,z});});
   const cities=Object.entries(byCity).map(([name,arr])=>{const best=arr.reduce((a,b)=>b.z.people>a.z.people?b:a); const c=L.geoJSON(best.f).getBounds().getCenter(); return {name,c,pop:arr.reduce((s,a)=>s+a.z.people,0)};}).sort((a,b)=>b.pop-a.pop);
-  const drawCities=()=>{cityLayer.clearLayers(); const zm=map.getZoom(), n=zm<9.5?12:zm<10.5?22:zm<11.5?40:999;
-    cities.slice(0,n).forEach(c=>L.marker(c.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'city-lbl',html:`<span>${c.name}</span>`,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(cityLayer));};
-  map.on('zoomend',drawCities); drawCities();
+  const drawCities=()=>{cityLayer.clearLayers(); if(!S.cityLabels) return; const zm=map.getZoom(), n=zm<9.5?12:zm<10.5?22:zm<11.5?40:999, boxes=[];
+    cities.slice(0,n).forEach(c=>{const p=map.latLngToContainerPoint(c.c), w=c.name.length*7.4+8, h=18, bx=[p.x-w/2,p.y-h/2,p.x+w/2,p.y+h/2];
+      if(boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1])) return; boxes.push(bx);
+      L.marker(c.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'city-lbl',html:`<span>${c.name}</span>`,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(cityLayer);});};
+  window.drawCities=drawCities;
+  map.on('zoomend moveend',drawCities); drawCities();
   const home=()=>map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[30,30]});
   map.options.zoomSnap=0.25; setMode('fixed');
   new ResizeObserver(()=>{map.invalidateSize(); if(S.mode==='fixed') map.fitBounds(L.geoJSON(ZG).getBounds(),{padding:[10,10]});}).observe(document.getElementById('map'));
