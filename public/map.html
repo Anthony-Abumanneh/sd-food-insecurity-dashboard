@@ -247,7 +247,7 @@ function render(){
   document.getElementById('lg-k').innerHTML=[0,.25,.5,.75,1].map(t=>`<span>${M.f(sc.lo+(sc.hi-sc.lo)*t)}</span>`).join('');
   document.getElementById('mhelp').textContent=S.level==='tract'?'2026 HLB estimates by census tract.':S.metric==='sdhc'?'SDHC values cover 102 matched ZIP codes; others are grey.':S.metric==='chis'||S.metric==='chisdiff'?'AskCHIS NE covers 93 San Diego ZIP codes (small ZIPs are suppressed); others are grey.':'2026 HLB estimates for San Diego County.';
   const T=totals(data);
-  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Above 150% poverty</td><td>${fmt(T.above150)}</td></tr></table><p class="note">${S.level==='zip'?'All 107 ZIP codes.':data.zips.length+' census tracts.'}</p>`;
+  document.getElementById('ctot').innerHTML=`<table><tr><td>Residents</td><td>${fmt(T.people)}</td></tr><tr><td>Food insecure</td><td>${fmt(T.fi)} (${pct(T.fi/T.people)})</td></tr><tr><td>Severely short</td><td>${fmt(T.severe)}</td></tr><tr><td>Food insecure and above 150% poverty</td><td>${fmt(T.above150)}</td></tr></table><p class="note">${S.level==='zip'?'All 107 ZIP codes.':data.zips.length+' census tracts.'}</p>`;
   if(S.sel) details(S.sel);
 }
 function details(zip){
@@ -262,7 +262,7 @@ function details(zip){
     <tr><td>Residents</td><td>${fmt(z.people)}</td></tr>
     <tr><td>People who can't afford food</td><td>${fmt(z.fi)}</td></tr>
     <tr><td>People severely short</td><td>${fmt(z.severe)}</td></tr>
-    <tr><td>People above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
+    <tr><td>Food insecure and above 150% poverty</td><td>${fmt(aboveFpl150(z))}</td></tr>
    </table><p class="note" style="margin-top:12px">${S.level==='zip'?'Tract-level households are allocated to ZIP codes by household-population weights, so counts are estimates.':'Census tract estimates from weighted Census survey households.'}</p>`;
 }
 function tab(id){
@@ -285,8 +285,8 @@ function select(zip,fly){
 const CFG=window.MAP_CONFIG||{};
 function basemapOptions(){
   const o=[], k=CFG.maptilerKey;
+  o.push(['light','Light (no labels)','https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri',{maxNativeZoom:16}]);
   if(k){
-    o.push(['light','Light (MapTiler)',`https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
     o.push(['streets','Streets (MapTiler)',`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
     o.push(['satellite','Satellite (MapTiler)',`https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
   } else {
@@ -309,7 +309,7 @@ function drawUnits(){
   layer=L.geoJSON(geo,{onEachFeature:(f,l)=>{
     l.on('mousemove',e=>{ if(!S.hover) return; const z=byZip[f.properties.zip]; if(!z) return; const p=e.containerPoint;
       tip.style.display='block'; tip.style.left=(p.x+16)+'px'; tip.style.top=(p.y+16)+'px';
-      tip.innerHTML=`<b>${unitName(z)}</b> · ${z.city||''}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div><div class="r"><span>Food insecure</span><span>${fmt(z.fi)}</span></div><div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
+      tip.innerHTML=`<b>${unitName(z)}</b> · ${z.city||''}<div class="r"><span>${META[S.metric].t}</span><span>${META[S.metric].f(val(z))}</span></div>${S.metric==='fi'?'':`<div class="r"><span>Food-insecure people</span><span>${fmt(z.fi)}</span></div>`}<div class="r"><span>Residents</span><span>${fmt(z.people)}</span></div>`;});
     l.on('mouseover',()=>l.bringToFront()); l.on('mouseout',()=>tip.style.display='none'); l.on('click',()=>select(f.properties.zip,false));}}).addTo(map);
   setList();
 }
@@ -331,7 +331,7 @@ async function setLevel(l){
   if(CFG.maptilerKey){try{const r=await fetch(`https://api.maptiler.com/maps/dataviz/tiles.json?key=${CFG.maptilerKey}`); if(!r.ok) CFG.maptilerKey='';}catch(e){CFG.maptilerKey='';}}
   const bs=document.getElementById('basemap'), opts=basemapOptions();
   bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
-  document.getElementById('bmhelp').textContent=CFG.maptilerKey?'Basemap tiles from MapTiler.':'';
+  document.getElementById('bmhelp').textContent='';
   bs.value=opts[0][0]; setBase(bs.value); bs.onchange=e=>setBase(e.target.value);
   tip=document.getElementById('tip'); drawUnits();
   map.createPane('lbl'); map.getPane('lbl').style.zIndex=650; map.getPane('lbl').style.pointerEvents='none';

@@ -6,7 +6,7 @@ function header(active){
   const one=!!document.getElementById('insights');
   const links=[['insights','Insights'],['map','Map'],['methodology','HLB Methodology']];
   document.getElementById('hdr').innerHTML =
-    `<header class="site-hdr"><a class="brand" href="${one?'#insights':'index.html'}">${LOGO}<span class="brand-div"></span><div><b>San Diego Food Insecurity Dashboard</b><img class="dsa-word" src="dsa_wordmark.svg" alt=""></div></a>
+    `<header class="site-hdr"><a class="brand" href="${one?'#insights':'index.html'}">${LOGO}<span class="brand-div"></span><div><b>San Diego Food Insecurity Dashboard</b></div></a>
      <nav class="nav">${links.map(l=>`<a href="${one?'':'index.html'}#${l[0]}" data-sec="${l[0]}" class="${l[0]===active?'active':''}">${l[1]}</a>`).join('')}</nav></header>`;
   if(one) scrollSpy();
 }
