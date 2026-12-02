@@ -284,22 +284,22 @@ function select(zip,fly){
 }
 const CFG=window.MAP_CONFIG||{};
 function basemapOptions(){
-  const o=[], k=CFG.maptilerKey;
-  o.push(['light','Light (no labels)','https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri',{maxNativeZoom:16}]);
-  if(k){
-    o.push(['streets','Streets (MapTiler)',`https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
-    o.push(['satellite','Satellite (MapTiler)',`https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${k}`,'&copy; MapTiler &copy; OpenStreetMap contributors',{tileSize:512,zoomOffset:-1}]);
-  } else {
-    o.push(['streets','Streets (OpenStreetMap)','https://tile.openstreetmap.org/{z}/{x}/{y}.png','&copy; OpenStreetMap contributors',{}]);
-    o.push(['satellite','Satellite (Esri World Imagery)','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','Imagery &copy; Esri',{}]);
-  }
-  o.push(['none','No basemap',null,'',{}]);
-  return o;
+  // [id, label, base tiles, attribution, base options, overlays drawn ABOVE the colors, our city labels?]
+  const E='https://server.arcgisonline.com/ArcGIS/rest/services/', ref=(u)=>[E+u+'/MapServer/tile/{z}/{y}/{x}'];
+  return [
+    ['light','Light',E+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri',{maxNativeZoom:16},[],true],
+    ['streets','Streets',E+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',{maxNativeZoom:16},[...ref('Reference/World_Transportation'),...ref('Canvas/World_Light_Gray_Reference')],false],
+    ['satellite','Satellite',E+'World_Imagery/MapServer/tile/{z}/{y}/{x}','Imagery &copy; Esri',{},ref('Reference/World_Boundaries_and_Places'),false],
+    ['none','No basemap',null,'',{},[],true]
+  ];
 }
 function setBase(id){
-  S.cityLabels=!['streets'].includes(id) && !(id==='satellite'&&CFG.maptilerKey); if(window.drawCities) window.drawCities();
-  const opt=basemapOptions().find(o=>o[0]===id); if(base){map.removeLayer(base);base=null;}
+  const opt=basemapOptions().find(o=>o[0]===id);
+  if(base){map.removeLayer(base);base=null;} (window._refs||[]).forEach(l=>map.removeLayer(l)); window._refs=[];
+  if(!map.getPane('ref')){map.createPane('ref'); map.getPane('ref').style.zIndex=640; map.getPane('ref').style.pointerEvents='none';}
   if(opt&&opt[2]){base=L.tileLayer(opt[2],{attribution:opt[3],maxZoom:19,...opt[4]}).addTo(map);base.bringToBack();}
+  if(opt) opt[5].forEach(u=>window._refs.push(L.tileLayer(u,{pane:'ref',maxZoom:19,maxNativeZoom:16,opacity:.95}).addTo(map)));
+  S.cityLabels=opt?opt[6]:true; if(window.drawCities) window.drawCities();
 }
 function setCount(){document.getElementById('count').textContent=S.level==='zip'?`${data.zips.length} ZIP codes loaded · ${geo.features.length} mapped`:`${data.zips.length} census tracts`;}
 function setList(){document.getElementById('ziplist').innerHTML=data.zips.map(z=>`<option value="${S.level==='zip'?z.zip:'Tract '+z.name} — ${z.city||''}">`).join('');
